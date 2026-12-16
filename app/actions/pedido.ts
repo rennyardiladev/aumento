@@ -1,7 +1,9 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { crearPedido, leerConfig, marcarComprobante, subirComprobante } from "@/lib/pedidos";
 import { avisarPedido } from "@/lib/notificar";
+import { COOKIE, crearToken, opcionesCookie } from "@/lib/sesion";
 
 export interface ResultadoPedido {
   ok: boolean;
@@ -54,6 +56,11 @@ export async function registrarPedido(fd: FormData): Promise<ResultadoPedido> {
       const url = await subirComprobante(id, archivo);
       if (url) await marcarComprobante(id, url);
     }
+
+    // La sesión queda abierta en este teléfono por un año: al volver, el
+    // cliente cae directo en su panel sin escribir nada.
+    const token = crearToken(id);
+    if (token) (await cookies()).set(COOKIE, token, opcionesCookie());
 
     await avisarPedido({ id, nombre, whatsapp, correo: correo || undefined, plataforma, usuario, paquete, precio, metodo });
 

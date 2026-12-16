@@ -1,5 +1,7 @@
 // Acceso a la base de pedidos (Supabase). Solo se usa en el servidor.
 
+import { codigoCorto } from "./sesion";
+
 const URL_BASE = process.env.SUPABASE_URL ?? "";
 const LLAVE = process.env.SUPABASE_SERVICE_KEY ?? "";
 
@@ -128,6 +130,41 @@ export async function cambiarEstado(id: string, estado: "aprobado" | "rechazado"
     }),
   });
   return r.ok;
+}
+
+/** El mismo número escrito con y sin indicativo: se prueban las dos formas. */
+function variantesWhatsapp(digitos: string): string[] {
+  const formas = new Set<string>([digitos]);
+  if (digitos.length > 10) formas.add(digitos.slice(-10));
+  if (digitos.length === 10) formas.add(`57${digitos}`);
+  return [...formas];
+}
+
+/** Un pedido por su id. Es la única lectura que usa la sesión del cliente. */
+export async function pedidoPorId(id: string): Promise<Pedido | null> {
+  if (!baseLista()) return null;
+  const r = await pedir(`/rest/v1/pedidos?id=eq.${encodeURIComponent(id)}&select=*&limit=1`);
+  if (!r.ok) return null;
+  const filas = (await r.json()) as Pedido[];
+  return filas[0] ?? null;
+}
+
+/**
+ * Recuperar el acceso sin sesión: el WhatsApp con el que se hizo el pedido y el
+ * código corto. Sin los dos no se devuelve nada.
+ */
+export async function buscarPorWhatsappYCodigo(whatsapp: string, codigo: string): Promise<Pedido | null> {
+  if (!baseLista()) return null;
+  const lista = variantesWhatsapp(whatsapp)
+    .map((v) => encodeURIComponent(`"${v}"`))
+    .join(",");
+  const r = await pedir(
+    `/rest/v1/pedidos?select=*&cliente_whatsapp=in.(${lista})&order=creado_en.desc&limit=50`
+  );
+  if (!r.ok) return null;
+  const filas = (await r.json()) as Pedido[];
+  const buscado = codigo.trim().toUpperCase();
+  return filas.find((p) => codigoCorto(p.id) === buscado) ?? null;
 }
 
 export async function estadoPedido(id: string): Promise<{ estado: string } | null> {

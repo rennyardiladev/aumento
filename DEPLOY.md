@@ -32,13 +32,28 @@ export NEXT_PUBLIC_WA=573161744421
 export NEXT_PUBLIC_SITE_URL=https://aumento.fabricadepeluchesmundodisney-db9.workers.dev
 ```
 
-Los secretos de ejecucion (SUPABASE_URL, SUPABASE_SERVICE_KEY, PANEL_CLAVE,
+Los secretos de ejecucion (SUPABASE_URL, SUPABASE_SERVICE_KEY, SESION_SECRETO, PANEL_CLAVE,
 RESEND_API_KEY, HASDATA_API_KEY...) se cargan una sola vez y quedan guardados
 en el Worker:
 
 ```bash
-printf '%s' "$VALOR" | npx wrangler secret put SUPABASE_URL
+printf '%s' "$VALOR" | npx wrangler secret put SUPABASE_URL -c wrangler.aumentodeseguidores.jsonc
 ```
+
+## El panel del cliente
+
+Cada pedido tiene su enlace privado: `/mi-pedido`. No hay contraseñas.
+
+- Al terminar de pagar, la web guarda una cookie `pedido_sesion` con un token firmado
+  (HMAC-SHA256 con `SESION_SECRETO`) que dura un año en el telefono y sobrevive a
+  cerrar el navegador y a reiniciar el telefono.
+- El token solo abre el pedido al que pertenece; no hay forma de listar los pedidos
+  de otra persona, ni de fabricar un token sin el secreto.
+- Si se borran los datos del navegador, el cliente entra con su WhatsApp y el codigo
+  de 8 caracteres del pedido.
+- `SESION_SECRETO` tiene que ser el mismo en los dos Workers si se quiere que la
+  sesion valga en las dos direcciones; si se cambia, todas las sesiones abiertas se
+  cierran y el cliente vuelve a entrar con WhatsApp + codigo.
 
 ## El dia que se mueva el dominio
 

@@ -260,6 +260,8 @@ export default function Home({ pagos = {} }: { pagos?: Record<string, string> })
       const res = await registrarPedido(fd);
       if (res.ok && res.id) {
         setOrden(res.id);
+        // El pedido ya tiene su sesión: el cliente cae en su panel.
+        window.location.href = "/mi-pedido";
       } else {
         setErrorPedido(res.error ?? "No se pudo guardar el pedido.");
       }

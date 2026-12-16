@@ -1,7 +1,7 @@
 "use client";
 
 import { PLAT, type Plat } from "@/lib/plataformas";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FAQModal } from "./FAQModal";
 
 interface HeaderProps {
@@ -67,10 +67,32 @@ const BlogIcon = () => (
   </svg>
 );
 
+const UserIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" width="22" height="22">
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21v-1a8 8 0 0 1 16 0v1" />
+  </svg>
+);
+
 export function Header({ activePlat, className }: HeaderProps) {
   const metrics = metricsByPlatform[activePlat] || ["seguidores", "likes", "comentarios", "visualizaciones"];
   const current = PLAT[activePlat];
   const [showFAQ, setShowFAQ] = useState(false);
+  const [cliente, setCliente] = useState<{ inicial: string; nombre: string } | null>(null);
+
+  // Si este teléfono ya tiene una sesión abierta, el ícono muestra su inicial.
+  useEffect(() => {
+    let vivo = true;
+    fetch("/api/sesion")
+      .then((r) => r.json())
+      .then((d) => {
+        if (vivo && d?.cliente) setCliente(d.cliente);
+      })
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, []);
 
   return (
     <>
@@ -111,6 +133,14 @@ export function Header({ activePlat, className }: HeaderProps) {
            >
              <FAQIcon />
            </button>
+           <a
+             className={`faq-btn user-btn${cliente ? " on" : ""}`}
+             href="/mi-pedido"
+             aria-label={cliente ? `Mi pedido, ${cliente.nombre}` : "Mi pedido"}
+             title={cliente ? `Mi pedido, ${cliente.nombre}` : "Mi pedido"}
+           >
+             {cliente ? <span className="user-ini">{cliente.inicial}</span> : <UserIcon />}
+           </a>
          </div>
       </header>
       <FAQModal open={showFAQ} onClose={() => setShowFAQ(false)} />

@@ -414,3 +414,23 @@ html[data-theme="dark"] {
 .art-body img { max-width: 100%; height: auto; border-radius: 12px; }
 .art-body a { color: var(--acc); }
 @media (max-width: 480px) { .art-body { font-size: 16.5px; } }
+
+/* ===== Ícono de usuario en la cabecera ===== */
+.user-btn svg { width: 22px; height: 22px; }
+.user-btn.on { background: var(--g); color: #fff; border-color: transparent; }
+.user-btn.on:hover { background: var(--g); color: #fff; border-color: transparent; }
+.user-ini { font-size: 15px; font-weight: 700; line-height: 1; color: #fff; text-transform: uppercase; }
+
+/* ===== Panel del cliente ===== */
+.pedido-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.estado { font-size: 11px; font-weight: 700; padding: 7px 12px; border-radius: 999px; text-transform: uppercase; letter-spacing: .6px; }
+.estado.pendiente { background: #fff3e0; color: #e65100; border: 1px solid #ffb74d; }
+.estado.aprobado { background: #e8f5e9; color: #2e7d32; border: 1px solid #81c784; }
+.estado.rechazado { background: #fdecea; color: #b3261e; border: 1px solid #f2a19b; }
+.panel-titulo { font-size: 20px; line-height: 1.25; margin: 16px 0 4px; }
+.panel-linea { font-size: 14px; color: var(--mu); margin-top: 8px; }
+.panel-linea b { font-size: 14px; color: var(--tx); }
+.detalle { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; font-size: 14px; margin-top: 10px; }
+.detalle span:nth-child(odd) { color: var(--mu); }
+.detalle span:nth-child(even) { text-align: right; font-weight: 600; }
+.salir { font-size: 13px; font-weight: 600; color: var(--mu); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--bd); background: var(--card); }
