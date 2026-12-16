@@ -881,14 +881,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
             </div>
           </header>
 
-          <div
-            style={{
-              lineHeight: 1.8,
-              fontSize: "16px",
-              color: "var(--tx)",
-            }}
-            dangerouslySetInnerHTML={{ __html: article.content }}
-          />
+          <div className="art-body" dangerouslySetInnerHTML={{ __html: article.content }} />
 
           <section style={{ marginTop: "40px", padding: "20px", borderRadius: "16px", background: "var(--card)", border: "1px solid var(--bd)" }}>
             <h2 style={{ fontSize: "18px", fontWeight: 700, marginBottom: "8px" }}>Comprar seguidores, likes o vistas</h2>
