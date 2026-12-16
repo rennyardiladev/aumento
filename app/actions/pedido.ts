@@ -21,8 +21,11 @@ export async function registrarPedido(fd: FormData): Promise<ResultadoPedido> {
     const paquete = Number(texto(fd, "paquete"));
     const precio = Number(texto(fd, "precio"));
     const metodo = texto(fd, "metodo") === "usdt" ? "usdt" : "nequi";
+    const correo = texto(fd, "correo");
+    const comprobanteTexto = texto(fd, "comprobante_texto");
 
     if (!nombre || !whatsapp) return { ok: false, error: "Faltan tu nombre o tu WhatsApp." };
+    if (!comprobanteTexto) return { ok: false, error: "Falta el número de comprobante." };
     if (!usuario || !plataforma) return { ok: false, error: "Falta el usuario verificado." };
     if (!Number.isFinite(paquete) || paquete <= 0 || !Number.isFinite(precio) || precio <= 0) {
       return { ok: false, error: "Paquete o precio inválido." };
@@ -34,7 +37,7 @@ export async function registrarPedido(fd: FormData): Promise<ResultadoPedido> {
     const id = await crearPedido({
       nombre,
       whatsapp,
-      correo: texto(fd, "correo") || undefined,
+      correo,
       plataforma,
       usuario,
       seguidores: Number(texto(fd, "seguidores")) || null,
@@ -42,7 +45,7 @@ export async function registrarPedido(fd: FormData): Promise<ResultadoPedido> {
       precio,
       metodo,
       cuenta,
-      comprobante_texto: texto(fd, "comprobante_texto") || undefined,
+      comprobante_texto: comprobanteTexto,
     });
 
     const archivo = fd.get("comprobante");
