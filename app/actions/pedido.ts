@@ -1,0 +1,59 @@
+"use server";
+
+import { crearPedido, leerConfig, marcarComprobante, subirComprobante } from "@/lib/pedidos";
+
+export interface ResultadoPedido {
+  ok: boolean;
+  id?: string;
+  error?: string;
+}
+
+function texto(fd: FormData, clave: string): string {
+  return String(fd.get(clave) ?? "").trim();
+}
+
+export async function registrarPedido(fd: FormData): Promise<ResultadoPedido> {
+  try {
+    const nombre = texto(fd, "nombre");
+    const whatsapp = texto(fd, "whatsapp");
+    const plataforma = texto(fd, "plataforma");
+    const usuario = texto(fd, "usuario");
+    const paquete = Number(texto(fd, "paquete"));
+    const precio = Number(texto(fd, "precio"));
+    const metodo = texto(fd, "metodo") === "usdt" ? "usdt" : "nequi";
+
+    if (!nombre || !whatsapp) return { ok: false, error: "Faltan tu nombre o tu WhatsApp." };
+    if (!usuario || !plataforma) return { ok: false, error: "Falta el usuario verificado." };
+    if (!Number.isFinite(paquete) || paquete <= 0 || !Number.isFinite(precio) || precio <= 0) {
+      return { ok: false, error: "Paquete o precio inválido." };
+    }
+
+    const config = await leerConfig();
+    const cuenta = metodo === "usdt" ? (config.usdt_direccion ?? "") : (config.nequi_numero ?? "");
+
+    const id = await crearPedido({
+      nombre,
+      whatsapp,
+      correo: texto(fd, "correo") || undefined,
+      plataforma,
+      usuario,
+      seguidores: Number(texto(fd, "seguidores")) || null,
+      paquete,
+      precio,
+      metodo,
+      cuenta,
+      comprobante_texto: texto(fd, "comprobante_texto") || undefined,
+    });
+
+    const archivo = fd.get("comprobante");
+    if (archivo instanceof File && archivo.size > 0 && archivo.size <= 8 * 1024 * 1024) {
+      const url = await subirComprobante(id, archivo);
+      if (url) await marcarComprobante(id, url);
+    }
+
+    return { ok: true, id };
+  } catch (error) {
+    console.error("[pedido] error:", error);
+    return { ok: false, error: error instanceof Error ? error.message : "No se pudo guardar el pedido." };
+  }
+}

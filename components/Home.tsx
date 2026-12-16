@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { PLAT, PAQUETES_POR_PLATAFORMA, USUARIO_RE, type Plat, type Paquete } from "@/lib/plataformas";
 import { consultarPerfil } from "@/app/actions/perfil";
+import { registrarPedido } from "@/app/actions/pedido";
 import { CFG } from "@/lib/config";
 import { Hero } from "./Hero";
 import { Header } from "./Header";
@@ -10,11 +11,11 @@ import { UserPreview } from "./UserPreview";
 import { PaymentCard } from "./PaymentCard";
 import Footer from "./Footer";
 
-type Metodo = "nequi" | "paypal";
+type Metodo = "nequi" | "usdt";
 type Resp = Awaited<ReturnType<typeof consultarPerfil>>;
 const fmt = (n: number) => n.toLocaleString("es-CO");
 
-export default function Home() {
+export default function Home({ pagos = {} }: { pagos?: Record<string, string> }) {
   const [plat, setPlat] = useState<Plat>("instagram");
   const [input, setInput] = useState("");
   const [usuario, setUsuario] = useState("");
@@ -29,6 +30,11 @@ export default function Home() {
   const [tel, setTel] = useState("");
   const [telErr, setTelErr] = useState(false);
   const [orden, setOrden] = useState("");
+  const [nombre, setNombre] = useState("");
+  const [correo, setCorreo] = useState("");
+  const [comprobante, setComprobante] = useState<File | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  const [errorPedido, setErrorPedido] = useState("");
   const [btnProgress, setBtnProgress] = useState(0);
   const [manualMode, setManualMode] = useState(false);
   const [manualLink, setManualLink] = useState("");
@@ -209,13 +215,41 @@ export default function Home() {
   }
 
   const digits = tel.replace(/\D/g, "");
-  const usd = sel ? (sel.p / CFG.trm).toFixed(2) : "0.00";
+  const tasa = Number(pagos.tasa ?? CFG.trm) || CFG.trm;
+  const usdt = sel ? (sel.p / tasa).toFixed(2) : "0.00";
+  const usd = usdt;
   const resumen = sel ? `${fmt(sel.n)} ${P.u} para ${usuario} en ${P.nombre}` : "";
 
-  function confirmar() {
+  async function confirmar() {
     if (digits.length < 8) { setTelErr(true); return; }
+    if (!nombre.trim()) { setErrorPedido("Escribe tu nombre."); return; }
     setTelErr(false);
-    setOrden("SF-" + Math.random().toString(36).slice(2, 7).toUpperCase());
+    setErrorPedido("");
+    if (!sel) return;
+    setEnviando(true);
+    try {
+      const fd = new FormData();
+      fd.set("nombre", nombre.trim());
+      fd.set("whatsapp", digits);
+      fd.set("correo", correo.trim());
+      fd.set("plataforma", plat);
+      fd.set("usuario", usuario);
+      fd.set("seguidores", String(perfil?.seguidores ?? ""));
+      fd.set("paquete", String(sel.n));
+      fd.set("precio", String(sel.p));
+      fd.set("metodo", metodo);
+      if (comprobante) fd.set("comprobante", comprobante);
+      const res = await registrarPedido(fd);
+      if (res.ok && res.id) {
+        setOrden(res.id);
+      } else {
+        setErrorPedido(res.error ?? "No se pudo guardar el pedido.");
+      }
+    } catch {
+      setErrorPedido("No se pudo guardar el pedido. Intenta otra vez.");
+    } finally {
+      setEnviando(false);
+    }
   }
 
   const wa = (msg: string) =>
@@ -378,67 +412,60 @@ export default function Home() {
             <a href="#" style={{ color: "var(--mu)", textDecoration: "none", fontSize: 14 }}
                onClick={(e) => { e.preventDefault(); setPago(false); setOrden(""); }}>← Volver</a><br />
             <b>Elige cómo pagar</b>
-            <div className="tag" style={{ marginTop: 6, marginBottom: '6px' }}>Pedido: {resumen} · ${fmt(sel.p)} {CFG.moneda}</div>
-            <div className="tag">Sin registro. Puedes pagar ahora o después de enviar tu pedido.</div>
-
-            <div className="pk" style={{ gridTemplateColumns: "1fr 1fr", marginTop: 10 }}>
-              <PaymentCard
-                metodo="nequi"
-                selected={metodo === "nequi"}
-                onSelect={() => { setMetodo("nequi"); setOrden(""); }}
-                monto={fmt(sel.p)}
-                moneda={CFG.moneda}
-                usd={usd}
-                dato="3219412929"
-                onCopy={copyToClipboard}
-              />
-              <PaymentCard
-                metodo="paypal"
-                selected={metodo === "paypal"}
-                onSelect={() => { setMetodo("paypal"); setOrden(""); }}
-                monto={fmt(sel.p)}
-                moneda={CFG.moneda}
-                usd={usd}
-                dato="fabricadepeluchesmundodisney@gmail.com"
-                onCopy={copyToClipboard}
-              />
+            <div className="tag" style={{ marginTop: 6, marginBottom: 10 }}>
+              Pedido: {resumen} · ${fmt(sel.p)} {CFG.moneda}
             </div>
 
-            <label className="sm" htmlFor="ct" style={{ marginTop: 6, marginBottom: '6px', display: 'block' }}>
-              Tu WhatsApp (solo este dato, para enviarte la confirmación)
-            </label>
-            <input 
-              id="ct" 
-              type="tel" 
-              value={tel} 
-              placeholder="+57 300 000 0000" 
-              style={telErr 
-                ? { borderColor: "#dc3c3c", marginBottom: "16px", display: "block", width: "100%" } 
-                : { marginBottom: "16px", display: "block", width: "100%" }
-              }
-              onChange={(e) => setTel(e.target.value)} 
-            />
+            <div className="pk" style={{ gridTemplateColumns: "1fr 1fr" }}>
+              <div className={`opt${metodo === "nequi" ? " sel" : ""}`} onClick={() => setMetodo("nequi")}>
+                <b>Nequi</b>
+                <div className="sm">Celular</div>
+                <div style={{ marginTop: 6, fontWeight: 700 }}>{pagos.nequi || CFG.nequi}</div>
+                <button className="copy-btn" onClick={(e) => { e.stopPropagation(); copyToClipboard(pagos.nequi || CFG.nequi, "Nequi"); }}>📋</button>
+                <div className="sm">${fmt(sel.p)} {CFG.moneda}</div>
+              </div>
+              <div className={`opt${metodo === "usdt" ? " sel" : ""}`} onClick={() => setMetodo("usdt")}>
+                <b>USDT</b>
+                <div className="sm">{pagos.red || "BNB Smart Chain (BEP20)"}</div>
+                <div style={{ marginTop: 6, fontSize: 11, wordBreak: "break-all" }}>{pagos.usdt}</div>
+                <button className="copy-btn" onClick={(e) => { e.stopPropagation(); copyToClipboard(pagos.usdt, "Wallet"); }}>📋</button>
+                <div className="sm">{usdt} USDT</div>
+              </div>
+            </div>
+
+            <label className="sm" htmlFor="nm" style={{ marginTop: 10, display: "block" }}>Tu nombre</label>
+            <input id="nm" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Nombre y apellido" style={{ marginBottom: 12, display: "block", width: "100%" }} />
+
+            <label className="sm" htmlFor="ct" style={{ display: "block" }}>Tu WhatsApp</label>
+            <input id="ct" type="tel" value={tel} placeholder="+57 300 000 0000"
+              style={telErr ? { borderColor: "#dc3c3c", marginBottom: 12, display: "block", width: "100%" } : { marginBottom: 12, display: "block", width: "100%" }}
+              onChange={(e) => setTel(e.target.value)} />
+
+            <label className="sm" htmlFor="co" style={{ display: "block" }}>Correo (opcional)</label>
+            <input id="co" type="email" value={correo} onChange={(e) => setCorreo(e.target.value)} placeholder="tucorreo@ejemplo.com" style={{ marginBottom: 12, display: "block", width: "100%" }} />
+
+            <label className="sm" htmlFor="cp" style={{ display: "block" }}>Comprobante de pago (captura o PDF)</label>
+            <input id="cp" type="file" accept="image/*,application/pdf" onChange={(e) => setComprobante(e.target.files?.[0] ?? null)} style={{ marginBottom: 12, display: "block", width: "100%" }} />
+
+            {errorPedido && <div className="msg warn">{errorPedido}</div>}
 
             {!orden ? (
-              <button className="btn-primary" onClick={confirmar}>Confirmar pedido</button>
+              <button className="btn-primary" onClick={confirmar} disabled={enviando}>
+                {enviando ? "Guardando pedido…" : "Confirmar pedido"}
+              </button>
             ) : (
               <div className="box">
                 <div className="msg ok" style={{ margin: "0 0 10px" }}>Pedido registrado ✔</div>
-                <div className="code">{orden}</div>
-                {metodo === "nequi" ? (
-                  <p>Envía <b>${fmt(sel.p)} {CFG.moneda}</b> por Nequi al número <b>{CFG.nequi}</b> y escribe este código en el mensaje:</p>
-                ) : (
-                  <p>Paga <b>US${usd}</b> (equivale a ${fmt(sel.p)} {CFG.moneda}) a la cuenta PayPal <b>{CFG.paypal}</b> y escribe este código en la nota:</p>
+                <div className="code">{orden.slice(0, 8).toUpperCase()}</div>
+                <p>
+                  {metodo === "nequi"
+                    ? <>Envía <b>${fmt(sel.p)} {CFG.moneda}</b> por Nequi al número <b>{pagos.nequi || CFG.nequi}</b>.</>
+                    : <>Envía <b>{usdt} USDT</b> por {pagos.red || "BNB Smart Chain (BEP20)"} a <b style={{ wordBreak: "break-all" }}>{pagos.usdt}</b>.</>}
+                </p>
+                <p className="sm">Tu pedido queda <b>pendiente</b> hasta que confirmemos el pago. Te escribimos a tu WhatsApp.</p>
+                {!comprobante && (
+                  <a className="btn-primary" target="_blank" rel="noopener noreferrer" href={wa("Ya pagué, adjunto el comprobante.")}>Enviar comprobante por WhatsApp</a>
                 )}
-                {metodo === "paypal" && (
-                  <a className="btn" target="_blank" rel="noopener noreferrer"
-                     href={`https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent(CFG.paypal)}&amount=${usd}&currency_code=USD&item_name=${orden}`}>
-                    Pagar con PayPal
-                  </a>
-                )}
-                <a className="btn-primary" target="_blank" rel="noopener noreferrer" href={wa("Ya pagué, adjunto el comprobante.")}>Ya pagué · enviar comprobante</a>
-                <a className="btn alt" target="_blank" rel="noopener noreferrer" href={wa("Pagaré después de confirmar.")}>Pagar en 5 minutos · enviar pedido</a>
-                <div className="tag">Empezamos a procesar tu pedido cuando confirmemos el pago.</div>
               </div>
             )}
           </section>
