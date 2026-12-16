@@ -46,3 +46,9 @@ Thumbs.db
 # cache
 .cache
 *.log
+.env*
+
+# cloudflare (opennext / wrangler)
+.open-next/
+.wrangler/
+.dev.vars
