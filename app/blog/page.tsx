@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Header } from "@/components/Header";
 import Footer from "@/components/Footer";
 import { ArticleCard } from "@/components/ArticleCard";
+import { CATEGORIAS_BLOG } from "@/lib/blogCategorias";
 
 export const metadata: Metadata = {
   title: "Blog - Marketing Digital, Seguidores, Likes y SEO | Aumento de Seguidores",
@@ -211,34 +212,55 @@ const moreArticles = [
 
 // Combine all articles
 const allArticles = [...articles, ...moreArticles];
+const porSlug = new Map(allArticles.map((a) => [a.slug, a]));
 
 export default function BlogPage() {
   return (
     <div style={{ "--g": "linear-gradient(45deg, #FEDA75, #FA7E1E, #D62976, #962FBF, #4F5BD5)", "--acc": "#D62976" } as React.CSSProperties}>
       <Header activePlat="instagram" />
       <main style={{ maxWidth: "800px", margin: "0 auto", padding: "32px 16px 60px" }}>
-        <header style={{ textAlign: "center", marginBottom: "40px" }}>
-          <h1 style={{ fontSize: "clamp(28px, 6vw, 42px)", fontWeight: 700, marginBottom: "12px", background: "var(--g)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-            Blog de Marketing Digital
+        <header style={{ textAlign: "center", marginBottom: "28px" }}>
+          <h1 style={{ fontSize: "clamp(26px, 6vw, 40px)", fontWeight: 700, marginBottom: "12px", background: "var(--g)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+            Blog: cómo crecer en redes sociales
           </h1>
-          <p style={{ fontSize: "clamp(16px, 3vw, 18px)", color: "var(--mu)", maxWidth: "600px", margin: "0 auto" }}>
-            Estrategias, guías y tendencias para crecer en redes sociales: seguidores, likes, comentarios, visualizaciones y SEO.
+          <p style={{ fontSize: "clamp(15px, 3vw, 17px)", color: "var(--mu)", maxWidth: "600px", margin: "0 auto" }}>
+            Guías por red social para conseguir seguidores, likes, comentarios, guardados y vistas. Elige tu red y empieza por ahí.
           </p>
         </header>
 
-        <div style={{ display: "grid", gap: "24px" }}>
-          {allArticles.map((article) => (
-            <ArticleCard key={article.slug} article={article} />
+        <nav aria-label="Categorías del blog" style={{ display: "flex", flexWrap: "wrap", gap: "8px", justifyContent: "center", marginBottom: "32px" }}>
+          {CATEGORIAS_BLOG.map((c) => (
+            <a key={c.id} href={`#${c.id}`} style={{ padding: "8px 14px", borderRadius: "20px", border: "1px solid var(--bd)", background: "var(--card)", color: "var(--tx)", fontSize: "14px", fontWeight: 600, textDecoration: "none" }}>
+              {c.nombre}
+            </a>
           ))}
-        </div>
-
-        <nav style={{ marginTop: "48px", display: "flex", justifyContent: "center", gap: "8px" }} aria-label="Paginación">
-          <button style={{ padding: "10px 16px", borderRadius: "10px", border: "1px solid var(--bd)", background: "var(--card)", color: "var(--tx)", fontWeight: 500 }} disabled>Anterior</button>
-          <button style={{ padding: "10px 16px", borderRadius: "10px", background: "var(--g)", color: "#fff", fontWeight: 600 }} disabled>1</button>
-          <button style={{ padding: "10px 16px", borderRadius: "10px", border: "1px solid var(--bd)", background: "var(--card)", color: "var(--tx)", fontWeight: 500 }}>2</button>
-          <button style={{ padding: "10px 16px", borderRadius: "10px", border: "1px solid var(--bd)", background: "var(--card)", color: "var(--tx)", fontWeight: 500 }}>3</button>
-          <button style={{ padding: "10px 16px", borderRadius: "10px", border: "1px solid var(--bd)", background: "var(--card)", color: "var(--tx)", fontWeight: 500 }}>Siguiente</button>
         </nav>
+
+        {CATEGORIAS_BLOG.map((c) => {
+          const lista = c.slugs.map((s) => porSlug.get(s)).filter(Boolean) as typeof allArticles;
+          if (!lista.length) return null;
+          return (
+            <section key={c.id} id={c.id} style={{ marginBottom: "44px", scrollMarginTop: "80px" }}>
+              <h2 style={{ fontSize: "clamp(20px, 4vw, 26px)", fontWeight: 700, marginBottom: "4px" }}>{c.nombre}</h2>
+              <p style={{ color: "var(--mu)", fontSize: "15px", marginBottom: "16px" }}>{c.descripcion}</p>
+              <div style={{ display: "grid", gap: "16px" }}>
+                {lista.map((article) => (
+                  <ArticleCard key={article.slug} article={article} />
+                ))}
+              </div>
+            </section>
+          );
+        })}
+
+        <section style={{ background: "var(--card)", border: "1px solid var(--bd)", borderRadius: "16px", padding: "24px", textAlign: "center" }}>
+          <h2 style={{ fontSize: "clamp(19px, 4vw, 24px)", fontWeight: 700, marginBottom: "8px" }}>Comprar seguidores, likes o vistas</h2>
+          <p style={{ color: "var(--mu)", fontSize: "15px", marginBottom: "16px" }}>
+            Elige la red, el servicio y el paquete. Se paga con Nequi o USDT y el pedido entra a revisión.
+          </p>
+          <Link href="/" style={{ display: "inline-block", padding: "12px 22px", borderRadius: "12px", background: "var(--g)", color: "#fff", fontWeight: 700, textDecoration: "none" }}>
+            Ver precios y comprar
+          </Link>
+        </section>
       </main>
       <Footer />
     </div>

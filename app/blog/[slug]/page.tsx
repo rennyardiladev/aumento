@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { relacionados } from "@/lib/blogCategorias";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -888,6 +889,33 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
             }}
             dangerouslySetInnerHTML={{ __html: article.content }}
           />
+
+          <section style={{ marginTop: "40px", padding: "20px", borderRadius: "16px", background: "var(--card)", border: "1px solid var(--bd)" }}>
+            <h2 style={{ fontSize: "18px", fontWeight: 700, marginBottom: "8px" }}>Comprar seguidores, likes o vistas</h2>
+            <p style={{ color: "var(--mu)", fontSize: "15px", marginBottom: "14px" }}>
+              Elige la red, el servicio y el paquete. Pago con Nequi o USDT y el pedido entra a revisión.
+            </p>
+            <Link href="/" style={{ display: "inline-block", padding: "12px 20px", borderRadius: "12px", background: "var(--g)", color: "#fff", fontWeight: 700, textDecoration: "none" }}>
+              Ver precios y comprar
+            </Link>
+          </section>
+
+          <section style={{ marginTop: "36px" }}>
+            <h2 style={{ fontSize: "18px", fontWeight: 700, marginBottom: "12px" }}>Sigue leyendo</h2>
+            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "10px" }}>
+              {relacionados(slug).map((s) => {
+                const otro = allArticles[s];
+                if (!otro) return null;
+                return (
+                  <li key={s}>
+                    <Link href={`/blog/${s}`} style={{ color: "var(--acc)", fontWeight: 600, textDecoration: "none", fontSize: "15px" }}>
+                      {otro.title}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
 
           <nav style={{ marginTop: "48px", paddingTop: "24px", borderTop: "1px solid var(--bd)", display: "flex", justifyContent: "space-between" }}>
             <Link href="/blog" style={{ color: "var(--acc)", fontWeight: 600, textDecoration: "none" }}>
