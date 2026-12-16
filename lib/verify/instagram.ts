@@ -24,13 +24,18 @@ function normalizar(data: any, username: string, proveedor: string): Perfil | nu
     u.followers ??
     u.edge_follow?.count;
 
+  // Sin número de seguidores no hay prueba de que la cuenta exista: algunas APIs
+  // devuelven un perfil vacío para un usuario inventado.
+  const seguidoresNum = numero(seguidores);
+  if (seguidoresNum === null || seguidoresNum === undefined) return null;
+
   return {
     existe: true,
     privada: Boolean(u.is_private ?? u.private ?? u.isPrivate ?? false),
-    seguidores: numero(seguidores),
+    seguidores: seguidoresNum,
     nombre: u.full_name ?? u.fullName ?? u.display_name ?? u.name ?? username,
     foto: u.profile_pic_url_hd ?? u.profile_pic_url ?? u.profilePicUrlHD ?? u.profilePicUrl ?? u.avatar_url ?? null,
-    username: u.username ?? u.user_name ?? u.handle ?? username,
+    username: u.username ?? u.user_name ?? u.handle ?? undefined,
     proveedor,
   };
 }

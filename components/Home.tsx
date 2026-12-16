@@ -15,6 +15,17 @@ type Metodo = "nequi" | "usdt";
 type Resp = Awaited<ReturnType<typeof consultarPerfil>>;
 const fmt = (n: number) => n.toLocaleString("es-CO");
 
+// Tipos de servicio de la web. Solo seguidores tiene precio definido; los demás
+// quedan a la vista pero apagados hasta que haya precio (no se inventa).
+const TIPOS_SERVICIO = [
+  { id: "seguidores", nombre: "Seguidores", listo: true },
+  { id: "likes", nombre: "Likes", listo: false },
+  { id: "comentarios", nombre: "Comentarios", listo: false },
+  { id: "guardados", nombre: "Guardados", listo: false },
+  { id: "compartidos", nombre: "Compartidos", listo: false },
+  { id: "vistas", nombre: "Vistas", listo: false },
+];
+
 export default function Home({ pagos = {} }: { pagos?: Record<string, string> }) {
   const [plat, setPlat] = useState<Plat>("instagram");
   const [input, setInput] = useState("");
@@ -402,6 +413,20 @@ export default function Home({ pagos = {} }: { pagos?: Record<string, string> })
             {listo && (
               <section className="card">
                 <b>3. Elige el paquete</b>
+                <div className="tipos" role="group" aria-label="Tipo de servicio">
+                  {TIPOS_SERVICIO.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      className={`tipo${t.id === "seguidores" ? " on" : ""}`}
+                      disabled={!t.listo}
+                      aria-disabled={!t.listo}
+                    >
+                      {t.nombre}
+                      {!t.listo && <span className="prox">Próximamente</span>}
+                    </button>
+                  ))}
+                </div>
                 <div className="pk">
                   {PAQUETES_POR_PLATAFORMA[plat].map((x) => (
                     <div key={x.n} className={`opt${sel?.n === x.n ? " sel" : ""}`} onClick={() => { setSel(x); setOrden(""); setErrorPedido(""); }}>

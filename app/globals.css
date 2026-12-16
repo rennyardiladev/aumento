@@ -154,6 +154,13 @@ main { max-width: 640px; margin: 0 auto; padding: 20px 16px 32px; flex: 1; width
 .profile div b { font-size: 16px; }
 .profile div span { font-size: 14px; }
 
+/* ===== Tipos de servicio ===== */
+.tipos { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+.tipo { display: inline-flex; align-items: center; gap: 6px; padding: 9px 12px; border-radius: 20px; border: 1.5px solid var(--bd); background: var(--bg); color: var(--tx); font-size: 13px; font-weight: 600; }
+.tipo.on { border-color: var(--acc); color: var(--acc); background: rgba(214, 41, 118, 0.08); }
+.tipo:disabled { opacity: 0.55; cursor: not-allowed; }
+.tipo .prox { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--mu); background: var(--card); border: 1px solid var(--bd); border-radius: 8px; padding: 2px 6px; }
+
 /* ===== Paquetes ===== */
 .pk { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
 .pk .opt { padding: 16px 12px; border: 2px solid var(--bd); border-radius: 12px; text-align: center; font-size: 14px; cursor: pointer; transition: all 0.2s ease; background: var(--bg); }
