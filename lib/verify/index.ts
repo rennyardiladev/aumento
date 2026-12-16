@@ -30,6 +30,14 @@ function puntaje(p: Perfil): number {
   return n;
 }
 
+/** El perfil devuelto tiene que ser el mismo usuario que se pidió. */
+function esElMismo(devuelto: string | undefined, pedido: string): boolean {
+  if (!devuelto) return true; // la fuente no dice el usuario: se confía
+  const limpiar = (v: string) =>
+    v.trim().replace(/^https?:\/\/[^/]+\//i, "").replace(/^@/, "").split(/[/?#]/)[0].toLowerCase();
+  return limpiar(devuelto) === limpiar(pedido);
+}
+
 async function intentar(
   proveedor: Proveedor,
   usuario: string,
@@ -39,10 +47,12 @@ async function intentar(
   const restante = Math.max(600, Math.min(proveedor.timeoutMs, limite - inicio));
   try {
     // Carrera contra el reloj: aunque la API se quede colgada, la verificación sigue.
-    const perfil = await Promise.race<Perfil | null>([
+    const crudo = await Promise.race<Perfil | null>([
       proveedor.consultar(usuario),
       new Promise<Perfil | null>((resolver) => setTimeout(() => resolver(null), restante)),
     ]);
+    // Una API de respaldo puede devolver un perfil que no es el pedido.
+    const perfil = crudo && crudo.existe && !esElMismo(crudo.username, usuario) ? null : crudo;
     return {
       perfil,
       intento: {
