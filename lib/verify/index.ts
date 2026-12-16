@@ -19,7 +19,7 @@ const PROVEEDORES: Record<Plat, Proveedor[]> = {
 };
 
 /** Presupuesto total de una verificación (deja margen al límite de Vercel). */
-const PRESUPUESTO_MS = 8500;
+const PRESUPUESTO_MS = 7000;
 
 function puntaje(p: Perfil): number {
   if (!p?.existe) return 0;
@@ -32,11 +32,17 @@ function puntaje(p: Perfil): number {
 
 async function intentar(
   proveedor: Proveedor,
-  usuario: string
+  usuario: string,
+  limite: number
 ): Promise<{ perfil: Perfil | null; intento: Intento }> {
   const inicio = Date.now();
+  const restante = Math.max(700, Math.min(proveedor.timeoutMs, limite - inicio));
   try {
-    const perfil = await proveedor.consultar(usuario);
+    // Carrera contra el reloj: aunque la API se quede colgada, la verificación sigue.
+    const perfil = await Promise.race<Perfil | null>([
+      proveedor.consultar(usuario),
+      new Promise<Perfil | null>((resolver) => setTimeout(() => resolver(null), restante)),
+    ]);
     return {
       perfil,
       intento: {
@@ -79,7 +85,7 @@ export async function verificar(plataforma: Plat, usuario: string): Promise<Veri
   // Etapa 1: todas las fuentes propias (páginas públicas) en paralelo.
   const propias = disponibles.filter((p) => p.tipo === "servidor");
   if (propias.length) {
-    const resultados = await Promise.all(propias.map((p) => intentar(p, entrada)));
+    const resultados = await Promise.all(propias.map((p) => intentar(p, entrada, limite)));
     resultados.forEach((r) => intentos.push(r.intento));
     const ganador = resultados
       .map((r) => r.perfil)
@@ -95,8 +101,8 @@ export async function verificar(plataforma: Plat, usuario: string): Promise<Veri
   // Etapa 2 y 3: APIs de respaldo, en orden, sin pasar del presupuesto.
   const respaldos = disponibles.filter((p) => p.tipo !== "servidor");
   for (const proveedor of respaldos) {
-    if (Date.now() >= limite) break;
-    const r = await intentar(proveedor, entrada);
+    if (limite - Date.now() < 800) break;
+    const r = await intentar(proveedor, entrada, limite);
     intentos.push(r.intento);
     if (r.perfil?.existe) {
       const verificado: Verificacion = { ...r.perfil, intentos };
