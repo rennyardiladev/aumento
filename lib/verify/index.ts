@@ -19,7 +19,7 @@ const PROVEEDORES: Record<Plat, Proveedor[]> = {
 };
 
 /** Presupuesto total de una verificación (deja margen al límite de Vercel). */
-const PRESUPUESTO_MS = 7000;
+const PRESUPUESTO_MS = 3800;
 
 function puntaje(p: Perfil): number {
   if (!p?.existe) return 0;
@@ -36,7 +36,7 @@ async function intentar(
   limite: number
 ): Promise<{ perfil: Perfil | null; intento: Intento }> {
   const inicio = Date.now();
-  const restante = Math.max(700, Math.min(proveedor.timeoutMs, limite - inicio));
+  const restante = Math.max(600, Math.min(proveedor.timeoutMs, limite - inicio));
   try {
     // Carrera contra el reloj: aunque la API se quede colgada, la verificación sigue.
     const perfil = await Promise.race<Perfil | null>([

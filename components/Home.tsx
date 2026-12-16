@@ -8,7 +8,6 @@ import { CFG } from "@/lib/config";
 import { Hero } from "./Hero";
 import { Header } from "./Header";
 import { UserPreview } from "./UserPreview";
-import { PaymentCard } from "./PaymentCard";
 import Footer from "./Footer";
 import { SeoContenido } from "./SeoContenido";
 
@@ -57,16 +56,21 @@ export default function Home({ pagos = {} }: { pagos?: Record<string, string> })
     setPlat(k); setInput(""); setPerfil(null); setErr(""); setSel(null); setOrden(""); setPolling(false); setProgress(null); setManualMode(false); setManualLink("");
   }
 
-  // Cargar usuarios desde public/users.txt
+  // Los usuarios de ejemplo se cargan solo cuando el cliente ya eligió paquete:
+  // así no se bajan 77 KB en la primera visita.
   useEffect(() => {
+    if (!sel || allUsers.length > 0) return;
+    let vivo = true;
     fetch("/users.txt")
       .then(r => r.text())
       .then(text => {
+        if (!vivo) return;
         const users = text.split("\n").map(u => u.trim()).filter(u => u.length > 0);
         setAllUsers(users);
       })
       .catch(() => setAllUsers([]));
-  }, []);
+    return () => { vivo = false; };
+  }, [sel, allUsers.length]);
 
   // Polling para Facebook/TikTok async con progreso
   const pollPerfil = useCallback(async (
@@ -134,15 +138,13 @@ export default function Home({ pagos = {} }: { pagos?: Record<string, string> })
     }
     
     setLoading(true);
-    setBtnProgress(5);
+    const inicio = Date.now();
+    setBtnProgress(0);
 
     const progressInterval = setInterval(() => {
-      setBtnProgress(prev => {
-        if (prev >= 90) return prev;
-        const incremento = prev < 40 ? 8 : prev < 70 ? 4 : 2;
-        return Math.min(prev + incremento, 90);
-      });
-    }, 300);
+      const seg = (Date.now() - inicio) / 1000;
+      setBtnProgress(Math.round(seg * 10) / 10);
+    }, 100);
 
     // Timeout de 1 minuto -> modo manual
     const timeoutMs = 60000;
@@ -298,14 +300,22 @@ export default function Home({ pagos = {} }: { pagos?: Record<string, string> })
                         <div style={{
                           position: "absolute",
                           inset: 0,
-                          width: `${btnProgress}%`,
+                          width: `${Math.min(95, (btnProgress / 4) * 100)}%`,
                           background: `linear-gradient(90deg, var(--acc), var(--g))`,
                           transition: "width 0.3s ease",
                           zIndex: 0,
                         }} />
                       )}
                       <span style={{ position: "relative", zIndex: 1 }}>
-                        {loading ? `Verificando… ${btnProgress}%` : polling ? "Consultando…" : "Verificar"}
+                        {loading
+                          ? btnProgress < 1
+                            ? "Verificando…"
+                            : btnProgress < 2.5
+                              ? "Buscando en otra fuente…"
+                              : "Casi listo…"
+                          : polling
+                            ? "Consultando…"
+                            : "Verificar"}
                       </span>
                     </button>
                   </div>

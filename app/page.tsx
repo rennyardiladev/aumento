@@ -1,7 +1,7 @@
 import Home from "@/components/Home";
 import { leerConfig } from "@/lib/pedidos";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default async function Page() {
   const config = await leerConfig();
