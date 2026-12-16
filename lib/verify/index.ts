@@ -20,6 +20,8 @@ const PROVEEDORES: Record<Plat, Proveedor[]> = {
 
 /** Presupuesto total de una verificación (deja margen al límite de Vercel). */
 const PRESUPUESTO_MS = 3000;
+/** Instagram solo responde por una API con clave, que tarda un poco más. */
+const PRESUPUESTO_POR_PLATAFORMA: Partial<Record<Plat, number>> = { instagram: 3600 };
 
 function puntaje(p: Perfil): number {
   if (!p?.existe) return 0;
@@ -123,7 +125,7 @@ export async function verificar(plataforma: Plat, usuario: string): Promise<Veri
   if (guardado) return guardado;
 
   const proveedores = PROVEEDORES[plataforma] ?? [];
-  const limite = Date.now() + PRESUPUESTO_MS;
+  const limite = Date.now() + (PRESUPUESTO_POR_PLATAFORMA[plataforma] ?? PRESUPUESTO_MS);
   const intentos: Intento[] = [];
 
   const disponibles = proveedores.filter((p) => !p.clave || process.env[p.clave]);

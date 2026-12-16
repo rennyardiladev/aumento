@@ -408,11 +408,7 @@ export default function Home({ pagos = {} }: { pagos?: Record<string, string> })
                   )}
                 </>
               )}
-            </section>
-
-            {listo && (
-              <section className="card">
-                <b>3. Elige el paquete</b>
+              <div className="sm" style={{ marginTop: 18, marginBottom: 0 }}>3. Tipo de servicio</div>
                 <div className="tipos" role="group" aria-label="Tipo de servicio">
                   {TIPOS_SERVICIO.map((t) => (
                     <button
@@ -427,6 +423,11 @@ export default function Home({ pagos = {} }: { pagos?: Record<string, string> })
                     </button>
                   ))}
                 </div>
+            </section>
+
+            {listo && (
+              <section className="card">
+                <b>4. Elige el paquete</b>
                 <div className="pk">
                   {PAQUETES_POR_PLATAFORMA[plat].map((x) => (
                     <div key={x.n} className={`opt${sel?.n === x.n ? " sel" : ""}`} onClick={() => { setSel(x); setOrden(""); setErrorPedido(""); }}>

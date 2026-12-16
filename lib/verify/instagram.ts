@@ -24,10 +24,10 @@ function normalizar(data: any, username: string, proveedor: string): Perfil | nu
     u.followers ??
     u.edge_follow?.count;
 
-  // Sin número de seguidores no hay prueba de que la cuenta exista: algunas APIs
-  // devuelven un perfil vacío para un usuario inventado.
   const seguidoresNum = numero(seguidores);
-  if (seguidoresNum === null || seguidoresNum === undefined) return null;
+  // Apify devuelve un perfil vacío para un usuario inventado: sin seguidores no
+  // hay prueba de que la cuenta exista. Las demás fuentes sí traen el usuario.
+  if (proveedor === "Apify" && (seguidoresNum === null || seguidoresNum === undefined)) return null;
 
   return {
     existe: true,
