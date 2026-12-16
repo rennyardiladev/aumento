@@ -2,15 +2,15 @@ import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://aumentodeseguidores.com";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://aumento-two.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Aumento de Seguidores | Instagram, TikTok, YouTube, Facebook y Spotify",
+    default: "Comprar seguidores Instagram, TikTok y YouTube | Colombia",
     template: "%s | Aumento de Seguidores",
   },
-  description: "Aumenta seguidores, likes, comentarios y visualizaciones en Instagram, Facebook, TikTok, YouTube y Spotify. Servicio rápido, seguro y garantizado en toda Latinoamérica.",
+  description: "Compra seguidores, likes y visualizaciones para Instagram, TikTok, YouTube, Facebook y Spotify. Verificas tu usuario, pagas por Nequi o USDT y el pedido queda activo el mismo día. Desde $8.000 COP.",
   keywords: [
     "aumento de seguidores",
     "comprar seguidores instagram",
@@ -50,8 +50,8 @@ export const metadata: Metadata = {
     locale: "es_CO",
     url: siteUrl,
     siteName: "Aumento de Seguidores",
-    title: "Aumento de Seguidores | Instagram, TikTok, YouTube, Facebook y Spotify",
-    description: "Aumenta seguidores, likes, comentarios y visualizaciones en Instagram, Facebook, TikTok, YouTube y Spotify. Servicio rápido, seguro y garantizado.",
+    title: "Comprar seguidores Instagram, TikTok y YouTube | Colombia",
+    description: "Compra seguidores para Instagram, TikTok, YouTube, Facebook y Spotify. Pagas por Nequi o USDT y queda activo el mismo día.",
     images: [
       {
         url: "/seo.webp",

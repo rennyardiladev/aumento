@@ -9,6 +9,14 @@ interface HeroProps {
   onChange: (plat: Plat) => void;
 }
 
+const H1: Record<Plat, string> = {
+  instagram: "Comprar seguidores de Instagram en Colombia",
+  tiktok: "Comprar seguidores de TikTok en Colombia",
+  youtube: "Comprar suscriptores de YouTube en Colombia",
+  facebook: "Comprar seguidores de Facebook en Colombia",
+  spotify: "Comprar seguidores de Spotify en Colombia",
+};
+
 const floatingIcons = [
   { startX: -50, startY: -30, endX: 50, endY: 30, delay: 0, duration: 12 },
   { startX: 60, startY: -20, endX: -60, endY: 40, delay: 1.5, duration: 15 },
@@ -58,8 +66,8 @@ export function Hero({ activePlat, onChange }: HeroProps) {
           ))}
         </div>
         <div className="hero-content">
-          <h1>Impulsa tu {current.nombre}</h1>
-          <p>Escribe tu usuario, verificamos tu cuenta y eliges tu paquete de {current.u}.</p>
+          <h1>{H1[activePlat]}</h1>
+          <p>Verificas tu usuario, eliges el paquete y pagas por Nequi o USDT. Se activa el mismo día. Desde $8.000 COP.</p>
         </div>
         {!isMobile && (
           <nav className="platform-tabs" role="tablist" aria-label="Plataformas">

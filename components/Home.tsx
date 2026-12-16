@@ -10,6 +10,7 @@ import { Header } from "./Header";
 import { UserPreview } from "./UserPreview";
 import { PaymentCard } from "./PaymentCard";
 import Footer from "./Footer";
+import { SeoContenido } from "./SeoContenido";
 
 type Metodo = "nequi" | "usdt";
 type Resp = Awaited<ReturnType<typeof consultarPerfil>>;
@@ -476,6 +477,7 @@ export default function Home({ pagos = {} }: { pagos?: Record<string, string> })
           </>
         )}
       </main>
+      <SeoContenido />
       <Footer />
       {toast && <div className="toast">{toast}</div>}
     </div>
