@@ -3,9 +3,15 @@
 La web corre en Cloudflare con el adaptador oficial de Next.js (OpenNext).
 No hay reescritura: el mismo codigo de Next funciona igual.
 
-- URL de la copia: https://aumento.fabricadepeluchesmundodisney-db9.workers.dev
-- Worker: `aumento`
-- Archivos de configuracion: `wrangler.jsonc`, `open-next.config.ts`, `next.config.ts`
+- Direccion principal: https://aumentodeseguidores.fabricadepeluchesmundodisney-db9.workers.dev
+  (Worker `aumentodeseguidores`, config `wrangler.aumentodeseguidores.jsonc`)
+- Copia de pruebas: https://aumento.fabricadepeluchesmundodisney-db9.workers.dev
+  (Worker `aumento`, config `wrangler.jsonc`)
+- Archivos de configuracion: `wrangler.jsonc`, `wrangler.aumentodeseguidores.jsonc`,
+  `open-next.config.ts`, `next.config.ts`
+
+Cada Worker tiene sus propios secretos y su propio espacio KV: al desplegar uno hay que
+cargarle las claves con `wrangler secret put` usando su `-c <config>`.
 
 ## Desplegar a mano
 
@@ -14,6 +20,8 @@ npm install
 export CLOUDFLARE_API_TOKEN=...      # token con permiso Workers Scripts:Edit
 export CLOUDFLARE_ACCOUNT_ID=...
 npm run deploy:cf
+# o, para la direccion principal:
+npx wrangler deploy -c wrangler.aumentodeseguidores.jsonc
 ```
 
 Las variables `NEXT_PUBLIC_*` se incrustan en el build, asi que tienen que estar

@@ -8,5 +8,8 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  "kv_namespaces": [
+    { "binding": "NEXT_INC_CACHE_KV", "id": "fab43488814140ffbe97e57802e34c0a" }
+  ],
   "observability": { "enabled": true }
 }
