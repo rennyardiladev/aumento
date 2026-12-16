@@ -2,7 +2,6 @@
 
 import { PLAT, PLAT_KEYS, type Plat } from "@/lib/plataformas";
 import { Logos } from "./Logos";
-import { useState, useEffect } from "react";
 
 interface HeroProps {
   activePlat: Plat;
@@ -30,15 +29,6 @@ const floatingIcons = [
 
 export function Hero({ activePlat, onChange }: HeroProps) {
   const current = PLAT[activePlat];
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
-  }, []);
-
   return (
     <>
       <header className="hero" style={{ "--g": current.g, "--acc": current.acc } as React.CSSProperties}>
@@ -69,8 +59,8 @@ export function Hero({ activePlat, onChange }: HeroProps) {
           <h1>{H1[activePlat]}</h1>
           <p>Verificas tu usuario, eliges el paquete y pagas por Nequi o USDT. Se activa el mismo día. Desde $8.000 COP.</p>
         </div>
-        {!isMobile && (
-          <nav className="platform-tabs" role="tablist" aria-label="Plataformas">
+        <p className="plats-label">Elige la red social</p>
+        <nav className="platform-tabs" role="tablist" aria-label="Plataformas">
             {PLAT_KEYS.map((k) => {
               const Logo = Logos[k];
               const isActive = k === activePlat;
@@ -89,32 +79,10 @@ export function Hero({ activePlat, onChange }: HeroProps) {
                 </button>
               );
             })}
-          </nav>
-        )}
+        </nav>
       </header>
 
-      {isMobile && (
-        <nav className="mobile-tab-bar" role="tablist" aria-label="Plataformas" style={{ "--acc": current.acc } as React.CSSProperties}>
-          {PLAT_KEYS.map((k) => {
-            const Logo = Logos[k];
-            const isActive = k === activePlat;
-            return (
-              <button
-                key={k}
-                className={`mobile-tab ${isActive ? "active" : ""}`}
-                role="tab"
-                aria-selected={isActive}
-                aria-controls={`panel-${k}`}
-                id={`mobile-tab-${k}`}
-                onClick={() => onChange(k)}
-              >
-                <Logo />
-                <span>{PLAT[k].nombre}</span>
-              </button>
-            );
-          })}
-        </nav>
-      )}
+
     </>
   );
 }

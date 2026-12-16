@@ -284,7 +284,7 @@ export default function Home({ pagos = {} }: { pagos?: Record<string, string> })
         {!pago && (
           <>
             <section className="card">
-              <label htmlFor="u"><b>1. Tu usuario de {P.nombre}</b></label>
+              <label htmlFor="u"><b>2. Tu usuario de {P.nombre}</b></label>
               
               {!manualMode ? (
                 <>
@@ -401,7 +401,7 @@ export default function Home({ pagos = {} }: { pagos?: Record<string, string> })
 
             {listo && (
               <section className="card">
-                <b>2. Elige tu paquete</b>
+                <b>3. Elige el paquete</b>
                 <div className="pk">
                   {PAQUETES_POR_PLATAFORMA[plat].map((x) => (
                     <div key={x.n} className={`opt${sel?.n === x.n ? " sel" : ""}`} onClick={() => { setSel(x); setOrden(""); setErrorPedido(""); }}>
