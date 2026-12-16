@@ -74,9 +74,9 @@ export function Header({ activePlat, className }: HeaderProps) {
     <>
       <header className={`app-header ${className || ""}`} style={{ "--g": current.g, "--acc": current.acc } as React.CSSProperties}>
         <div className="header-row">
-          <div className="logo-container">
+          <a href="/" className="logo-container" aria-label="Aumento de Seguidores, inicio">
             <img src="/aumentodeseguidores.webp" alt="Aumento de Seguidores" className="logo-img" />
-          </div>
+          </a>
           <nav className="metrics-bar" role="tablist" aria-label="Métricas">
             {metrics.map((metric, i) => (
               <button
