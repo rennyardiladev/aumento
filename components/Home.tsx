@@ -35,6 +35,7 @@ export default function Home({ pagos = {} }: { pagos?: Record<string, string> })
   const [comprobante, setComprobante] = useState<File | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [errorPedido, setErrorPedido] = useState("");
+  const [verCorreo, setVerCorreo] = useState(false);
   const [btnProgress, setBtnProgress] = useState(0);
   const [manualMode, setManualMode] = useState(false);
   const [manualLink, setManualLink] = useState("");
@@ -388,87 +389,90 @@ export default function Home({ pagos = {} }: { pagos?: Record<string, string> })
                 <b>2. Elige tu paquete</b>
                 <div className="pk">
                   {PAQUETES_POR_PLATAFORMA[plat].map((x) => (
-                    <div key={x.n} className={`opt${sel?.n === x.n ? " sel" : ""}`} onClick={() => { setSel(x); setOrden(""); }}>
+                    <div key={x.n} className={`opt${sel?.n === x.n ? " sel" : ""}`} onClick={() => { setSel(x); setOrden(""); setErrorPedido(""); }}>
                       <b>{fmt(x.n)}</b>{P.u}<br />${fmt(x.p)} {CFG.moneda}
                     </div>
                   ))}
                 </div>
 
-                {sel && allUsers.length > 0 && (
-                  <UserPreview count={sel.n} allUsers={allUsers} />
+                {!sel && <p className="sm" style={{ marginTop: 10 }}>Toca un paquete para seguir.</p>}
+
+                {sel && !orden && (
+                  <div style={{ marginTop: 16 }}>
+                    <div className="total"><span>Total</span><span>${fmt(sel.p)} {CFG.moneda}</span></div>
+
+                    <div className="pk" style={{ gridTemplateColumns: "1fr 1fr", marginTop: 12 }}>
+                      <div className={`opt${metodo === "nequi" ? " sel" : ""}`} onClick={() => setMetodo("nequi")}>
+                        <b style={{ fontSize: 16 }}>Nequi</b>
+                        <div className="sm" style={{ marginTop: 4 }}>{pagos.nequi || CFG.nequi}</div>
+                      </div>
+                      <div className={`opt${metodo === "usdt" ? " sel" : ""}`} onClick={() => setMetodo("usdt")}>
+                        <b style={{ fontSize: 16 }}>USDT</b>
+                        <div className="sm" style={{ marginTop: 4 }}>{usdt} USDT</div>
+                      </div>
+                    </div>
+
+                    <div style={{ display: "flex", gap: 10, alignItems: "center", margin: "12px 0", padding: 12, background: "rgba(0,0,0,.04)", borderRadius: 12 }}>
+                      <div style={{ flex: 1, fontSize: 13, wordBreak: "break-all" }}>
+                        <b>{metodo === "nequi" ? (pagos.nequi || CFG.nequi) : pagos.usdt}</b>
+                        <div className="sm" style={{ marginTop: 2 }}>
+                          {metodo === "nequi" ? `Envía $${fmt(sel.p)} COP` : `Envía ${usdt} USDT · ${pagos.red || "BEP20"}`}
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => copyToClipboard(metodo === "nequi" ? (pagos.nequi || CFG.nequi) : pagos.usdt, "Dato")}
+                        style={{ padding: "10px 14px", borderRadius: 10, border: "1px solid var(--bd)", background: "#fff", fontWeight: 600, color: "var(--tx)" }}>
+                        Copiar
+                      </button>
+                    </div>
+
+                    <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Tu nombre"
+                      style={{ display: "block", width: "100%", marginBottom: 10, padding: "14px 16px", borderRadius: 12, border: "2px solid var(--bd)", fontSize: 16 }} />
+                    <input type="tel" value={tel} onChange={(e) => setTel(e.target.value)} placeholder="Tu WhatsApp"
+                      style={{ display: "block", width: "100%", marginBottom: 10, padding: "14px 16px", borderRadius: 12, border: telErr ? "2px solid #dc3c3c" : "2px solid var(--bd)", fontSize: 16 }} />
+
+                    {!verCorreo ? (
+                      <button onClick={() => setVerCorreo(true)}
+                        style={{ background: "none", border: 0, color: "var(--mu)", fontSize: 13, padding: "4px 0 10px" }}>
+                        + Agregar correo (opcional)
+                      </button>
+                    ) : (
+                      <input type="email" value={correo} onChange={(e) => setCorreo(e.target.value)} placeholder="Tu correo (opcional)"
+                        style={{ display: "block", width: "100%", marginBottom: 10, padding: "14px 16px", borderRadius: 12, border: "2px solid var(--bd)", fontSize: 16 }} />
+                    )}
+
+                    <label className="sm" htmlFor="cp" style={{ display: "block", marginBottom: 4 }}>Comprobante (opcional)</label>
+                    <input id="cp" type="file" accept="image/*,application/pdf" onChange={(e) => setComprobante(e.target.files?.[0] ?? null)}
+                      style={{ display: "block", width: "100%", fontSize: 14, marginBottom: 6 }} />
+
+                    {errorPedido && <div className="msg warn">{errorPedido}</div>}
+
+                    <button className="btn-primary" onClick={confirmar} disabled={enviando} style={{ marginTop: 14 }}>
+                      {enviando ? "Guardando…" : "Confirmar pedido"}
+                    </button>
+                    <p className="sm" style={{ textAlign: "center", marginTop: 8, marginBottom: 0 }}>
+                      Queda pendiente hasta que confirmemos tu pago.
+                    </p>
+                  </div>
                 )}
 
-                <div className="total"><span>Total</span><span>{sel ? `$${fmt(sel.p)} ${CFG.moneda}` : "—"}</span></div>
-                <button className="btn-primary" disabled={!sel} onClick={() => { setPago(true); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
-                  Continuar al pago
-                </button>
+                {sel && orden && (
+                  <div className="box" style={{ marginTop: 16 }}>
+                    <div className="msg ok" style={{ margin: "0 0 10px" }}>Pedido {orden.slice(0, 8).toUpperCase()} registrado ✔</div>
+                    <p style={{ marginTop: 4 }}>
+                      {metodo === "nequi"
+                        ? <>Envía <b>${fmt(sel.p)} {CFG.moneda}</b> al Nequi <b>{pagos.nequi || CFG.nequi}</b>.</>
+                        : <>Envía <b>{usdt} USDT</b> a <b style={{ wordBreak: "break-all" }}>{pagos.usdt}</b>.</>}
+                    </p>
+                    <p className="sm">Te escribimos por WhatsApp cuando confirmemos el pago.</p>
+                    <a className="btn-primary" target="_blank" rel="noopener noreferrer" href={wa("Ya pagué, adjunto el comprobante.")} style={{ marginTop: 10, textAlign: "center" }}>
+                      Enviar comprobante por WhatsApp
+                    </a>
+                  </div>
+                )}
               </section>
             )}
           </>
-        )}
-
-        {pago && sel && (
-          <section className="card">
-            <a href="#" style={{ color: "var(--mu)", textDecoration: "none", fontSize: 14 }}
-               onClick={(e) => { e.preventDefault(); setPago(false); setOrden(""); }}>← Volver</a><br />
-            <b>Elige cómo pagar</b>
-            <div className="tag" style={{ marginTop: 6, marginBottom: 10 }}>
-              Pedido: {resumen} · ${fmt(sel.p)} {CFG.moneda}
-            </div>
-
-            <div className="pk" style={{ gridTemplateColumns: "1fr 1fr" }}>
-              <div className={`opt${metodo === "nequi" ? " sel" : ""}`} onClick={() => setMetodo("nequi")}>
-                <b>Nequi</b>
-                <div className="sm">Celular</div>
-                <div style={{ marginTop: 6, fontWeight: 700 }}>{pagos.nequi || CFG.nequi}</div>
-                <button className="copy-btn" onClick={(e) => { e.stopPropagation(); copyToClipboard(pagos.nequi || CFG.nequi, "Nequi"); }}>📋</button>
-                <div className="sm">${fmt(sel.p)} {CFG.moneda}</div>
-              </div>
-              <div className={`opt${metodo === "usdt" ? " sel" : ""}`} onClick={() => setMetodo("usdt")}>
-                <b>USDT</b>
-                <div className="sm">{pagos.red || "BNB Smart Chain (BEP20)"}</div>
-                <div style={{ marginTop: 6, fontSize: 11, wordBreak: "break-all" }}>{pagos.usdt}</div>
-                <button className="copy-btn" onClick={(e) => { e.stopPropagation(); copyToClipboard(pagos.usdt, "Wallet"); }}>📋</button>
-                <div className="sm">{usdt} USDT</div>
-              </div>
-            </div>
-
-            <label className="sm" htmlFor="nm" style={{ marginTop: 10, display: "block" }}>Tu nombre</label>
-            <input id="nm" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Nombre y apellido" style={{ marginBottom: 12, display: "block", width: "100%" }} />
-
-            <label className="sm" htmlFor="ct" style={{ display: "block" }}>Tu WhatsApp</label>
-            <input id="ct" type="tel" value={tel} placeholder="+57 300 000 0000"
-              style={telErr ? { borderColor: "#dc3c3c", marginBottom: 12, display: "block", width: "100%" } : { marginBottom: 12, display: "block", width: "100%" }}
-              onChange={(e) => setTel(e.target.value)} />
-
-            <label className="sm" htmlFor="co" style={{ display: "block" }}>Correo (opcional)</label>
-            <input id="co" type="email" value={correo} onChange={(e) => setCorreo(e.target.value)} placeholder="tucorreo@ejemplo.com" style={{ marginBottom: 12, display: "block", width: "100%" }} />
-
-            <label className="sm" htmlFor="cp" style={{ display: "block" }}>Comprobante de pago (captura o PDF)</label>
-            <input id="cp" type="file" accept="image/*,application/pdf" onChange={(e) => setComprobante(e.target.files?.[0] ?? null)} style={{ marginBottom: 12, display: "block", width: "100%" }} />
-
-            {errorPedido && <div className="msg warn">{errorPedido}</div>}
-
-            {!orden ? (
-              <button className="btn-primary" onClick={confirmar} disabled={enviando}>
-                {enviando ? "Guardando pedido…" : "Confirmar pedido"}
-              </button>
-            ) : (
-              <div className="box">
-                <div className="msg ok" style={{ margin: "0 0 10px" }}>Pedido registrado ✔</div>
-                <div className="code">{orden.slice(0, 8).toUpperCase()}</div>
-                <p>
-                  {metodo === "nequi"
-                    ? <>Envía <b>${fmt(sel.p)} {CFG.moneda}</b> por Nequi al número <b>{pagos.nequi || CFG.nequi}</b>.</>
-                    : <>Envía <b>{usdt} USDT</b> por {pagos.red || "BNB Smart Chain (BEP20)"} a <b style={{ wordBreak: "break-all" }}>{pagos.usdt}</b>.</>}
-                </p>
-                <p className="sm">Tu pedido queda <b>pendiente</b> hasta que confirmemos el pago. Te escribimos a tu WhatsApp.</p>
-                {!comprobante && (
-                  <a className="btn-primary" target="_blank" rel="noopener noreferrer" href={wa("Ya pagué, adjunto el comprobante.")}>Enviar comprobante por WhatsApp</a>
-                )}
-              </div>
-            )}
-          </section>
         )}
       </main>
       <Footer />
