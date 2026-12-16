@@ -260,8 +260,18 @@ export default function Home({ pagos = {} }: { pagos?: Record<string, string> })
       const res = await registrarPedido(fd);
       if (res.ok && res.id) {
         setOrden(res.id);
-        // El pedido ya tiene su sesión: el cliente cae en su panel.
-        window.location.href = "/mi-pedido";
+        // El pedido ya tiene su sesión: el cliente cae en su panel. Si la sesión
+        // no quedó guardada, se queda en esta pantalla con su código y el botón
+        // de WhatsApp, que es la información que necesita para reclamarlo.
+        try {
+          const s = await fetch("/api/sesion", { cache: "no-store" }).then((r) => r.json());
+          if (s?.cliente) {
+            window.location.href = "/mi-pedido";
+            return;
+          }
+        } catch {
+          /* sin sesión confirmada: se queda en la pantalla de pedido recibido */
+        }
       } else {
         setErrorPedido(res.error ?? "No se pudo guardar el pedido.");
       }
