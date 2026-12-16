@@ -98,14 +98,17 @@ export async function verificar(plataforma: Plat, usuario: string): Promise<Veri
     }
   }
 
-  // Etapa 2 y 3: APIs de respaldo, en orden, sin pasar del presupuesto.
+  // Etapa 2 y 3: APIs de respaldo, todas a la vez y gana la primera que responda.
   const respaldos = disponibles.filter((p) => p.tipo !== "servidor");
-  for (const proveedor of respaldos) {
-    if (limite - Date.now() < 800) break;
-    const r = await intentar(proveedor, entrada, limite);
-    intentos.push(r.intento);
-    if (r.perfil?.existe) {
-      const verificado: Verificacion = { ...r.perfil, intentos };
+  if (respaldos.length) {
+    const resultados = await Promise.all(respaldos.map((p) => intentar(p, entrada, limite)));
+    resultados.forEach((r) => intentos.push(r.intento));
+    const ganador = resultados
+      .map((r) => r.perfil)
+      .filter((p): p is Perfil => Boolean(p?.existe))
+      .sort((a, b) => puntaje(b) - puntaje(a))[0];
+    if (ganador) {
+      const verificado: Verificacion = { ...ganador, intentos };
       guardar(clave, verificado);
       return verificado;
     }
