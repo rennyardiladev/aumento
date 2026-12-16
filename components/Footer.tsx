@@ -14,7 +14,7 @@ export default function Footer() {
         </div>
         <div>Seguidores para Instagram, Facebook, TikTok, YouTube y Spotify en toda Latinoamérica.</div>
         <div style={{ marginTop: 10 }}>
-          Pagos con Nequi y PayPal ·{" "}
+          Pagos con Nequi y USDT ·{" "}
           <a href={wa} target="_blank" rel="noopener noreferrer">Soporte por WhatsApp</a>
         </div>
         <div className="soc">
@@ -30,7 +30,7 @@ export default function Footer() {
         <div className="fine">
           © 2026 aumentodeseguidores.com. Todos los derechos reservados.
           <br />
-          Instagram, Facebook, TikTok, YouTube, Spotify, Nequi y PayPal son marcas de sus respectivos dueños. Este sitio no está afiliado ni respaldado por ellas.
+          Instagram, Facebook, TikTok, YouTube, Spotify, Nequi, USDT y PayPal son marcas de sus respectivos dueños. Este sitio no está afiliado ni respaldado por ellas.
         </div>
       </div>
     </footer>
