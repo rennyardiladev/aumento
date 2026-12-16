@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { crearPedido, leerConfig, marcarComprobante, subirComprobante } from "@/lib/pedidos";
 import { avisarPedido } from "@/lib/notificar";
+import { usuarioLimpio, type Plat } from "@/lib/plataformas";
 import { COOKIE, crearToken, opcionesCookie } from "@/lib/sesion";
 
 export interface ResultadoPedido {
@@ -20,7 +21,8 @@ export async function registrarPedido(fd: FormData): Promise<ResultadoPedido> {
     const nombre = texto(fd, "nombre");
     const whatsapp = texto(fd, "whatsapp");
     const plataforma = texto(fd, "plataforma");
-    const usuario = texto(fd, "usuario");
+    // Si llega el link del perfil, se guarda solo el nombre de usuario.
+    const usuario = usuarioLimpio(texto(fd, "usuario"), plataforma as Plat);
     const paquete = Number(texto(fd, "paquete"));
     const precio = Number(texto(fd, "precio"));
     const metodo = texto(fd, "metodo") === "usdt" ? "usdt" : "nequi";

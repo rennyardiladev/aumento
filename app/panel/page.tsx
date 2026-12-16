@@ -1,13 +1,15 @@
 import { cookies } from "next/headers";
 import { listarPedidos, baseLista, type Pedido } from "@/lib/pedidos";
 import { aprobar, entrar, rechazar, salir } from "./actions";
+import { horaCO } from "@/lib/fechas";
 
 export const dynamic = "force-dynamic";
 
 const fmt = (n: number) => n.toLocaleString("es-CO");
 
 function fecha(iso: string): string {
-  return new Date(iso).toLocaleString("es-CO", { dateStyle: "short", timeStyle: "short" });
+  // Hora de Colombia, no la del servidor (UTC).
+  return horaCO(iso);
 }
 
 function Tarjeta({ p }: { p: Pedido }) {

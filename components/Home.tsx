@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
-import { PLAT, PAQUETES_POR_PLATAFORMA, USUARIO_RE, type Plat, type Paquete } from "@/lib/plataformas";
+import { PLAT, PAQUETES_POR_PLATAFORMA, USUARIO_RE, usuarioLimpio, type Plat, type Paquete } from "@/lib/plataformas";
 import { consultarPerfil } from "@/app/actions/perfil";
 import { registrarPedido } from "@/app/actions/pedido";
 import { CFG } from "@/lib/config";
@@ -50,6 +50,7 @@ export default function Home({ pagos = {} }: { pagos?: Record<string, string> })
   const [btnProgress, setBtnProgress] = useState(0);
   const [manualMode, setManualMode] = useState(false);
   const [manualLink, setManualLink] = useState("");
+  const [manualErr, setManualErr] = useState("");
   const [allUsers, setAllUsers] = useState<string[]>([]);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -222,8 +223,13 @@ export default function Home({ pagos = {} }: { pagos?: Record<string, string> })
   }
 
   async function verificarManual() {
-    const u = manualLink.trim();
-    if (!u) return;
+    // Si pegan el link, se guarda solo el nombre de usuario: nunca "@https://...".
+    const u = usuarioLimpio(manualLink, plat);
+    if (!u) {
+      setManualErr("No pudimos leer el usuario de ese link. Escribe tu usuario, por ejemplo @tuusuario.");
+      return;
+    }
+    setManualErr("");
     setManualMode(false);
     setUsuario(u);
     setPerfil({ existe: true, privada: false, seguidores: null, nombre: undefined, foto: null });
@@ -356,14 +362,15 @@ export default function Home({ pagos = {} }: { pagos?: Record<string, string> })
                     <input
                       id="manual-link"
                       value={manualLink}
-                      placeholder="https://www.instagram.com/tuusuario/"
+                      placeholder="https://www.instagram.com/tuusuario/ o @tuusuario"
                       autoComplete="off"
                       autoCapitalize="off"
-                      onChange={(e) => setManualLink(e.target.value)}
+                      onChange={(e) => { setManualLink(e.target.value); setManualErr(""); }}
                       onKeyDown={(e) => e.key === "Enter" && verificarManual()}
                     />
                     <button onClick={verificarManual} style={{ background: "var(--acc)" }}>Continuar</button>
                   </div>
+                  {manualErr && <div className="msg warn">{manualErr}</div>}
                   <button onClick={() => { setManualMode(false); setManualLink(""); }} style={{ marginTop: 10, background: "transparent", color: "var(--mu)", border: "1px solid var(--bd)" }}>
                     ← Volver a buscar por usuario
                   </button>

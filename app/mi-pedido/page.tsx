@@ -9,6 +9,7 @@ import { cerrar, recuperar } from "@/app/actions/sesion";
 import { CFG } from "@/lib/config";
 import { baseLista, pedidoPorId, type Pedido } from "@/lib/pedidos";
 import { COOKIE, codigoCorto, idDelToken } from "@/lib/sesion";
+import { CO_MS, diaCO, enCO, horaCO, horaTextoCO, sumarHabiles } from "@/lib/fechas";
 
 export const dynamic = "force-dynamic";
 
@@ -18,38 +19,6 @@ export const metadata: Metadata = {
 };
 
 const fmt = (n: number) => n.toLocaleString("es-CO");
-
-// Los servidores dan la hora en UTC y la web habla de la hora de Colombia
-// (UTC-5, sin horario de verano). Todo se pasa a esa hora antes de escribirla.
-const CO_MS = -5 * 3600 * 1000;
-
-function enCO(iso: string): Date {
-  return new Date(new Date(iso).getTime() + CO_MS);
-}
-
-function horaCO(iso: string): string {
-  return enCO(iso).toLocaleString("es-CO", { dateStyle: "long", timeStyle: "short", timeZone: "UTC" });
-}
-
-function diaCO(d: Date): string {
-  return d.toLocaleDateString("es-CO", { day: "numeric", month: "long", timeZone: "UTC" });
-}
-
-function horaTextoCO(d: Date): string {
-  return d.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
-}
-
-/** Días hábiles: no se cuentan sábados ni domingos. */
-function sumarHabiles(d: Date, dias: number): Date {
-  const r = new Date(d.getTime());
-  let faltan = dias;
-  while (faltan > 0) {
-    r.setUTCDate(r.getUTCDate() + 1);
-    const diaSemana = r.getUTCDay();
-    if (diaSemana !== 0 && diaSemana !== 6) faltan -= 1;
-  }
-  return r;
-}
 
 function enlaceWhatsApp(p: Pedido): string {
   const codigo = codigoCorto(p.id);

@@ -60,3 +60,37 @@ export interface Perfil {
   foto?: string | null;
 }
 export const USUARIO_RE = /^[\p{L}\p{N} ._-]{1,60}$/u;
+
+/** Deja solo el nombre de usuario, aunque peguen el link del perfil. */
+export function usuarioLimpio(entrada: string, plataforma: Plat): string {
+  const texto = (entrada ?? "").trim();
+  if (!texto) return "";
+
+  const esLink = /^https?:\/\//i.test(texto) || /(instagram|tiktok|facebook|youtube|spotify)\.com\//i.test(texto);
+  if (!esLink) return normalizarUsuario(texto.replace(/^@+/, ""));
+
+  let url: URL;
+  try {
+    url = new URL(/^https?:\/\//i.test(texto) ? texto : `https://${texto}`);
+  } catch {
+    return "";
+  }
+
+  const partes = url.pathname.split("/").filter(Boolean);
+  let nombre = partes[0] ?? "";
+
+  if (nombre.startsWith("@")) nombre = nombre.slice(1);
+  if (["c", "user", "channel", "artist", "playlist", "album"].includes(nombre.toLowerCase())) {
+    nombre = partes[1] ?? "";
+  }
+  // Rutas que no son un perfil.
+  if (["p", "reel", "reels", "stories", "share", "profile.php", "watch", "video", "explore"].includes(nombre.toLowerCase())) {
+    return "";
+  }
+  return normalizarUsuario(nombre);
+}
+
+function normalizarUsuario(nombre: string): string {
+  const limpio = nombre.split("?")[0].split("#")[0].trim();
+  return /^[\p{L}\p{N}._-]{1,60}$/u.test(limpio) ? limpio : "";
+}
