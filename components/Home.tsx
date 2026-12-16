@@ -273,9 +273,11 @@ export default function Home() {
               ) : (
                 <div style={{ marginTop: 10 }}>
                   <div className="msg info" style={{ background: "rgba(29,185,84,.15)", border: "1px solid var(--acc)" }}>
-                    <b>😊 ¡No te preocupes!</b> No pudimos encontrar la cuenta automáticamente.
+                    <b>😊 ¡No te preocupes!</b> No pudimos leer la cuenta automáticamente.
                     <br /><br />
-                    Pega aquí el <b>link directo del perfil</b> y continuamos con tu pedido:
+                    Pega aquí el <b>link directo del perfil</b> y continuamos con tu pedido.
+                    <br />
+                    Si prefieres, al final puedes enviarnos una <b>captura del perfil</b> por WhatsApp.
                   </div>
                   <div className="row" style={{ marginTop: 10 }}>
                     <input
