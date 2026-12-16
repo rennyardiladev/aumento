@@ -1,6 +1,7 @@
 "use server";
 
 import { crearPedido, leerConfig, marcarComprobante, subirComprobante } from "@/lib/pedidos";
+import { avisarPedido } from "@/lib/notificar";
 
 export interface ResultadoPedido {
   ok: boolean;
@@ -53,6 +54,8 @@ export async function registrarPedido(fd: FormData): Promise<ResultadoPedido> {
       const url = await subirComprobante(id, archivo);
       if (url) await marcarComprobante(id, url);
     }
+
+    await avisarPedido({ id, nombre, whatsapp, correo: correo || undefined, plataforma, usuario, paquete, precio, metodo });
 
     return { ok: true, id };
   } catch (error) {
