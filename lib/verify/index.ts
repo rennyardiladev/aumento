@@ -19,7 +19,7 @@ const PROVEEDORES: Record<Plat, Proveedor[]> = {
 };
 
 /** Presupuesto total de una verificación (deja margen al límite de Vercel). */
-const PRESUPUESTO_MS = 3800;
+const PRESUPUESTO_MS = 3000;
 
 function puntaje(p: Perfil): number {
   if (!p?.existe) return 0;
@@ -67,6 +67,43 @@ async function intentar(
   }
 }
 
+/**
+ * Lanza todas las fuentes a la vez y devuelve la primera que trae el perfil.
+ * No espera a las lentas: en cuanto una responde, la verificación termina.
+ */
+function primeraQueResponde(
+  proveedores: Proveedor[],
+  usuario: string,
+  limite: number,
+  intentos: Intento[]
+): Promise<Perfil | null> {
+  return new Promise((resolver) => {
+    let pendientes = proveedores.length;
+    let listo = false;
+    const cerrar = (valor: Perfil | null) => {
+      if (listo) return;
+      listo = true;
+      resolver(valor);
+    };
+    const reloj = setTimeout(() => cerrar(null), Math.max(400, limite - Date.now()));
+
+    proveedores.forEach(async (proveedor) => {
+      const r = await intentar(proveedor, usuario, limite);
+      intentos.push(r.intento);
+      if (r.perfil?.existe) {
+        clearTimeout(reloj);
+        cerrar(r.perfil);
+        return;
+      }
+      pendientes -= 1;
+      if (pendientes === 0) {
+        clearTimeout(reloj);
+        cerrar(null);
+      }
+    });
+  });
+}
+
 export async function verificar(plataforma: Plat, usuario: string): Promise<Verificacion> {
   const entrada = usuario.trim();
   if (!entrada) return { existe: false, intentos: [], error: "Usuario vacío" };
@@ -85,14 +122,9 @@ export async function verificar(plataforma: Plat, usuario: string): Promise<Veri
   // Etapa 1: todas las fuentes propias (páginas públicas) en paralelo.
   const propias = disponibles.filter((p) => p.tipo === "servidor");
   if (propias.length) {
-    const resultados = await Promise.all(propias.map((p) => intentar(p, entrada, limite)));
-    resultados.forEach((r) => intentos.push(r.intento));
-    const ganador = resultados
-      .map((r) => r.perfil)
-      .filter((p): p is Perfil => Boolean(p?.existe))
-      .sort((a, b) => puntaje(b) - puntaje(a))[0];
+    const ganador = await primeraQueResponde(propias, entrada, limite, intentos);
     if (ganador) {
-      const verificado: Verificacion = { ...ganador, intentos };
+      const verificado: Verificacion = { ...ganador, intentos: [...intentos] };
       guardar(clave, verificado);
       return verificado;
     }
@@ -101,14 +133,9 @@ export async function verificar(plataforma: Plat, usuario: string): Promise<Veri
   // Etapa 2 y 3: APIs de respaldo, todas a la vez y gana la primera que responda.
   const respaldos = disponibles.filter((p) => p.tipo !== "servidor");
   if (respaldos.length) {
-    const resultados = await Promise.all(respaldos.map((p) => intentar(p, entrada, limite)));
-    resultados.forEach((r) => intentos.push(r.intento));
-    const ganador = resultados
-      .map((r) => r.perfil)
-      .filter((p): p is Perfil => Boolean(p?.existe))
-      .sort((a, b) => puntaje(b) - puntaje(a))[0];
+    const ganador = await primeraQueResponde(respaldos, entrada, limite, intentos);
     if (ganador) {
-      const verificado: Verificacion = { ...ganador, intentos };
+      const verificado: Verificacion = { ...ganador, intentos: [...intentos] };
       guardar(clave, verificado);
       return verificado;
     }
