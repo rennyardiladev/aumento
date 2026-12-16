@@ -45,14 +45,14 @@ export function SeoContenido() {
 
   return (
     <section className="card" style={{ marginTop: 8 }}>
-      <h2 style={{ fontSize: 20, marginTop: 0 }}>Cómo comprar seguidores en Colombia, paso a paso</h2>
+      <h2 style={{ fontSize: 19, marginTop: 0, marginBottom: 10 }}>Cómo comprar seguidores en Colombia, paso a paso</h2>
       <ol style={{ paddingLeft: 20, margin: "8px 0 18px", lineHeight: 1.6 }}>
         <li>Escribe tu usuario y pulsa <b>Verificar</b>. Leemos tu perfil público y te mostramos cuántos seguidores tienes hoy.</li>
         <li>Elige el paquete. El precio por cada 1.000 seguidores cambia según la plataforma y está a la vista, sin letra pequeña.</li>
         <li>Paga por <b>Nequi</b> o <b>USDT</b>, manda el número de comprobante y listo: el pedido se activa el mismo día.</li>
       </ol>
 
-      <h2 style={{ fontSize: 20 }}>Precio de seguidores por plataforma</h2>
+      <h2 style={{ fontSize: 19, marginTop: 26, marginBottom: 6 }}>Precio de seguidores por plataforma</h2>
       <p className="sm" style={{ marginTop: 0 }}>
         Precio por cada 1.000 seguidores, en pesos colombianos. Se paga una sola vez, sin suscripción.
       </p>

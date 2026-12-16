@@ -80,10 +80,10 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* ===== Hero y pestañas de plataforma ===== */
-.hero { background: var(--g); color: #fff; padding: 32px 16px 24px; text-align: center; position: relative; overflow: hidden; }
+.hero { background: var(--g); color: #fff; padding: 26px 16px 22px; text-align: center; position: relative; overflow: hidden; }
 .hero-content { max-width: 640px; margin: 0 auto; position: relative; z-index: 1; }
-.hero h1 { font-size: clamp(24px, 6vw, 36px); font-weight: 700; line-height: 1.2; margin-bottom: 8px; }
-.hero p { font-size: clamp(14px, 3vw, 16px); opacity: 0.95; font-weight: 400; }
+.hero h1 { font-size: clamp(24px, 6vw, 36px); font-weight: 700; line-height: 1.15; margin: 0 auto 10px; max-width: 20ch; letter-spacing: -0.2px; }
+.hero p { font-size: clamp(14px, 3vw, 16px); opacity: 0.95; font-weight: 400; max-width: 34ch; margin: 0 auto; line-height: 1.45; }
 
 .floating-icons { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
 .floating-icon { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.12; animation: floatIcon linear infinite; color: #fff; }
@@ -114,7 +114,7 @@ a { color: inherit; text-decoration: none; }
 .mobile-tab-bar::before { content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 40px; height: 4px; background: var(--bd); border-radius: 2px; }
 @media (max-width: 767px) {
   .mobile-tab-bar { display: flex; }
-  .hero { padding-bottom: 80px; }
+  .hero { padding-bottom: 24px; }
   body { padding-bottom: 0; }
 }
 .mobile-tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: 12px; color: var(--mu); font-size: 11px; font-weight: 500; transition: all 0.2s ease; }
@@ -123,16 +123,16 @@ a { color: inherit; text-decoration: none; }
 .mobile-tab svg { width: 24px; height: 24px; }
 
 /* ===== Contenido ===== */
-main { max-width: 640px; margin: 0 auto; padding: 24px 16px 120px; flex: 1; width: 100%; }
-.card { background: var(--card); border-radius: 16px; padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow); border: 1px solid var(--bd); }
+main { max-width: 640px; margin: 0 auto; padding: 20px 16px 32px; flex: 1; width: 100%; }
+.card { background: var(--card); border-radius: 18px; padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow); border: 1px solid var(--bd); }
 .card b { font-size: 16px; color: var(--tx); }
 
-.row { display: flex; gap: 8px; }
-.row input { flex: 1; padding: 14px 16px; border: 2px solid var(--bd); border-radius: 12px; font-size: 16px; background: var(--bg); color: var(--tx); transition: border-color 0.2s, box-shadow 0.2s; }
+.row { display: flex; gap: 10px; align-items: stretch; }
+.row input { flex: 1; min-width: 0; padding: 13px 14px; border: 2px solid var(--bd); border-radius: 12px; font-size: 16px; background: var(--bg); color: var(--tx); transition: border-color 0.2s, box-shadow 0.2s; }
 .row input:focus { outline: none; border-color: var(--acc); box-shadow: 0 0 0 3px rgba(214, 41, 118, 0.15); }
 .row input::placeholder { color: var(--mu); }
 /* CORREGIDO: antes no tenía fondo ni color */
-.row button { padding: 14px 24px; border-radius: 12px; font-size: 16px; font-weight: 600; white-space: nowrap; background: var(--g); color: #fff; transition: transform 0.1s, box-shadow 0.2s; }
+.row button { padding: 13px 20px; border-radius: 12px; font-size: 16px; font-weight: 600; white-space: nowrap; background: var(--g); color: #fff; transition: transform 0.1s, box-shadow 0.2s; }
 .row button:active { transform: scale(0.98); }
 .row button:disabled { opacity: 0.5; cursor: not-allowed; }
 
@@ -189,7 +189,7 @@ input[type="tel"] { width: 100%; padding: 14px 16px; border: 2px solid var(--bd)
 input[type="tel"]:focus { outline: none; border-color: var(--acc); box-shadow: 0 0 0 3px rgba(214, 41, 118, 0.15); }
 
 /* ===== Footer ===== */
-.site-footer { margin-top: auto; background: var(--card); border-top: 1px solid var(--bd); padding: 24px 16px 32px; }
+.site-footer { margin-top: 24px; background: var(--card); border-top: 1px solid var(--bd); padding: 28px 16px 88px; }
 .site-footer .in { max-width: 640px; margin: 0 auto; text-align: center; }
 .footer-brand { margin-bottom: 12px; }
 .footer-brand .logo-img { height: 48px; width: auto; margin: 0 auto; }
