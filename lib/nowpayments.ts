@@ -119,10 +119,13 @@ export interface Pago {
   pagadoReal: number;
 }
 
-/** Un pago vale si esta confirmado, o si llego al menos la tolerancia pedida. */
+/**
+ * Un pago vale si la pasarela lo da por bueno Y llego al menos la tolerancia.
+ * El monto se revisa siempre: la pasarela puede marcar como "finished" un pago
+ * que llego corto (ajuste de depositos), y el pedido no se aprueba por eso.
+ */
 export function pagoSuficiente(p: Pago): boolean {
-  if (PAGADOS.has(p.estado)) return true;
-  if (p.estado !== "partially_paid") return false;
+  if (!PAGADOS.has(p.estado) && p.estado !== "partially_paid") return false;
   if (!p.montoEsperado || p.montoEsperado <= 0) return false;
   return p.pagadoReal / p.montoEsperado >= TOLERANCIA;
 }
