@@ -23,17 +23,32 @@ export interface Paquete { n: number; p: number } // cantidad y precio en COP
 
 // Precios base por 1000 (en COP)
 const BASE_PRICES: Record<Plat, number> = {
-  instagram: 30000,
+  instagram: 40000,
   facebook: 12000,
   tiktok: 80000,
   youtube: 129000,
   spotify: 20000,
 };
 
+// Cantidades que se ofrecen en cada red.
+const RATIOS: Record<Plat, number[]> = {
+  instagram: [100, 500, 1000, 5000, 10000],
+  facebook: [100, 500, 1000, 5000],
+  tiktok: [100, 500, 1000, 5000],
+  youtube: [100, 500, 1000, 5000],
+  spotify: [100, 500, 1000, 5000],
+};
+
+// Precio cerrado para paquetes que no van a la tarifa por mil.
+const PRECIOS_FIJOS: Partial<Record<Plat, Record<number, number>>> = {
+  instagram: { 5000: 180000, 10000: 350000 },
+};
+
 function calcularPaquetes(plataforma: Plat): Paquete[] {
   const base = BASE_PRICES[plataforma];
-  const ratios = [100, 500, 1000, 5000];
-  return ratios.map((n) => {
+  const fijos = PRECIOS_FIJOS[plataforma] ?? {};
+  return RATIOS[plataforma].map((n) => {
+    if (fijos[n]) return { n, p: fijos[n] };
     const precioBase = (base / 1000) * n;
     // Redondear a múltiplos de 100
     const p = Math.round(precioBase / 100) * 100;
@@ -48,6 +63,23 @@ export const PAQUETES_POR_PLATAFORMA: Record<Plat, Paquete[]> = {
   youtube: calcularPaquetes("youtube"),
   spotify: calcularPaquetes("spotify"),
 };
+
+// Paquetes de likes. Solo Instagram tiene precios aprobados por ahora.
+export type Servicio = "seguidores" | "likes";
+
+export const PAQUETES_LIKES: Partial<Record<Plat, Paquete[]>> = {
+  instagram: [
+    { n: 1000, p: 15000 },
+    { n: 5000, p: 70000 },
+    { n: 10000, p: 120000 },
+  ],
+};
+
+/** Paquetes del servicio elegido. Likes solo existe donde hay precio. */
+export function paquetesDe(plataforma: Plat, servicio: Servicio): Paquete[] {
+  if (servicio === "likes") return PAQUETES_LIKES[plataforma] ?? [];
+  return PAQUETES_POR_PLATAFORMA[plataforma];
+}
 
 // Legacy export for backward compatibility
 export const PAQUETES = PAQUETES_POR_PLATAFORMA.tiktok;

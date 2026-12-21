@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
-import { PLAT, PAQUETES_POR_PLATAFORMA, USUARIO_RE, usuarioLimpio, type Plat, type Paquete } from "@/lib/plataformas";
+import { PLAT, PAQUETES_LIKES, paquetesDe, USUARIO_RE, usuarioLimpio, type Plat, type Paquete, type Servicio } from "@/lib/plataformas";
 import { consultarPerfil } from "@/app/actions/perfil";
 import { registrarPedido } from "@/app/actions/pedido";
 import { CFG } from "@/lib/config";
@@ -15,11 +15,11 @@ type Metodo = "nequi" | "usdt";
 type Resp = Awaited<ReturnType<typeof consultarPerfil>>;
 const fmt = (n: number) => n.toLocaleString("es-CO");
 
-// Tipos de servicio de la web. Solo seguidores tiene precio definido; los demás
+// Tipos de servicio de la web. Seguidores y likes tienen precio; los demás
 // quedan a la vista pero apagados hasta que haya precio (no se inventa).
 const TIPOS_SERVICIO = [
   { id: "seguidores", nombre: "Seguidores", listo: true },
-  { id: "likes", nombre: "Likes", listo: false },
+  { id: "likes", nombre: "Likes", listo: true },
   { id: "comentarios", nombre: "Comentarios", listo: false },
   { id: "guardados", nombre: "Guardados", listo: false },
   { id: "compartidos", nombre: "Compartidos", listo: false },
@@ -28,6 +28,7 @@ const TIPOS_SERVICIO = [
 
 export default function Home({ pagos = {} }: { pagos?: Record<string, string> }) {
   const [plat, setPlat] = useState<Plat>("instagram");
+  const [servicio, setServicio] = useState<Servicio>("seguidores");
   const [input, setInput] = useState("");
   const [usuario, setUsuario] = useState("");
   const [loading, setLoading] = useState(false);
@@ -61,6 +62,7 @@ export default function Home({ pagos = {} }: { pagos?: Record<string, string> })
   };
 
   const P = PLAT[plat];
+  const unidad = servicio === "likes" ? "likes" : P.u;
   const bloqueada = !!perfil?.privada && P.privada;
   const listo = !!perfil?.existe && !bloqueada;
 
@@ -235,11 +237,19 @@ export default function Home({ pagos = {} }: { pagos?: Record<string, string> })
     setPerfil({ existe: true, privada: false, seguidores: null, nombre: undefined, foto: null });
   }
 
+  // Si la red no tiene precios de likes, se vuelve a seguidores.
+  useEffect(() => {
+    if (servicio === "likes" && !PAQUETES_LIKES[plat]) {
+      setServicio("seguidores");
+      setSel(null);
+    }
+  }, [plat, servicio]);
+
   const digits = tel.replace(/\D/g, "");
   const tasa = Number(pagos.tasa ?? CFG.trm) || CFG.trm;
   const usdt = sel ? (sel.p / tasa).toFixed(2) : "0.00";
   const usd = usdt;
-  const resumen = sel ? `${fmt(sel.n)} ${P.u} para ${usuario} en ${P.nombre}` : "";
+  const resumen = sel ? `${fmt(sel.n)} ${unidad} para ${usuario} en ${P.nombre}` : "";
 
   async function confirmar() {
     if (!nombre.trim()) { setErrorPedido("Falta tu nombre."); return; }
@@ -260,6 +270,7 @@ export default function Home({ pagos = {} }: { pagos?: Record<string, string> })
       fd.set("seguidores", String(perfil?.seguidores ?? ""));
       fd.set("paquete", String(sel.n));
       fd.set("precio", String(sel.p));
+      fd.set("servicio", servicio);
       fd.set("metodo", metodo);
       fd.set("comprobante_texto", comprobanteTexto.trim());
       if (comprobante) fd.set("comprobante", comprobante);
@@ -429,18 +440,28 @@ export default function Home({ pagos = {} }: { pagos?: Record<string, string> })
               )}
               <div className="sm" style={{ marginTop: 18, marginBottom: 0 }}>3. Tipo de servicio</div>
                 <div className="tipos" role="group" aria-label="Tipo de servicio">
-                  {TIPOS_SERVICIO.map((t) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      className={`tipo${t.id === "seguidores" ? " on" : ""}`}
-                      disabled={!t.listo}
-                      aria-disabled={!t.listo}
-                    >
-                      {t.nombre}
-                      {!t.listo && <span className="prox">Próximamente</span>}
-                    </button>
-                  ))}
+                  {TIPOS_SERVICIO.map((t) => {
+                    const disponible = t.listo && (t.id === "seguidores" || (t.id === "likes" && Boolean(PAQUETES_LIKES[plat])));
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        className={`tipo${t.id === servicio ? " on" : ""}`}
+                        disabled={!disponible}
+                        aria-disabled={!disponible}
+                        onClick={() => {
+                          if (!disponible) return;
+                          setServicio(t.id as Servicio);
+                          setSel(null);
+                          setOrden("");
+                          setErrorPedido("");
+                        }}
+                      >
+                        {t.nombre}
+                        {!disponible && <span className="prox">Próximamente</span>}
+                      </button>
+                    );
+                  })}
                 </div>
             </section>
 
@@ -448,9 +469,9 @@ export default function Home({ pagos = {} }: { pagos?: Record<string, string> })
               <section className="card">
                 <b>4. Elige el paquete</b>
                 <div className="pk">
-                  {PAQUETES_POR_PLATAFORMA[plat].map((x) => (
+                  {paquetesDe(plat, servicio).map((x) => (
                     <div key={x.n} className={`opt${sel?.n === x.n ? " sel" : ""}`} onClick={() => { setSel(x); setOrden(""); setErrorPedido(""); }}>
-                      <b>{fmt(x.n)}</b>{P.u}<br />${fmt(x.p)} {CFG.moneda}
+                      <b>{fmt(x.n)}</b>{unidad}<br />${fmt(x.p)} {CFG.moneda}
                     </div>
                   ))}
                 </div>
@@ -460,7 +481,7 @@ export default function Home({ pagos = {} }: { pagos?: Record<string, string> })
                 {sel && !orden && (
                   <div style={{ marginTop: 16 }}>
                     <div style={{ border: "1px solid var(--bd)", borderRadius: 12, padding: 14, marginBottom: 14 }}>
-                      <b>{fmt(sel.n)} {P.u} en {P.nombre}</b>
+                      <b>{fmt(sel.n)} {unidad} en {P.nombre}</b>
                       <div style={{ marginTop: 2 }}><b>${fmt(sel.p)} {CFG.moneda}</b> · pago único</div>
                       <div className="sm" style={{ marginTop: 4 }}>
                         Para @{usuario} · hoy tiene {fmt(perfil?.seguidores ?? 0)} {P.u}

@@ -10,6 +10,7 @@ export interface ResumenPedido {
   paquete: number;
   precio: number;
   metodo: string;
+  servicio?: string;
 }
 
 export async function avisarPedido(p: ResumenPedido): Promise<void> {
@@ -23,7 +24,7 @@ export async function avisarPedido(p: ResumenPedido): Promise<void> {
     "",
     `Cliente: ${p.nombre} · ${p.whatsapp}${p.correo ? " · " + p.correo : ""}`,
     `Perfil: ${p.plataforma} @${p.usuario}`,
-    `Paquete: ${p.paquete} seguidores`,
+    `Paquete: ${p.paquete} ${p.servicio === "likes" ? "likes" : "seguidores"}`,
     `Monto: $${p.precio.toLocaleString("es-CO")} COP`,
     `Método: ${p.metodo === "usdt" ? "USDT" : "Nequi"}`,
     "",
@@ -37,7 +38,7 @@ export async function avisarPedido(p: ResumenPedido): Promise<void> {
       body: JSON.stringify({
         from: process.env.AVISO_FROM || "Aumento de Seguidores <onboarding@resend.dev>",
         to: [destino],
-        subject: `Pedido nuevo ${corto} · ${p.paquete} en ${p.plataforma}`,
+        subject: `Pedido nuevo ${corto} · ${p.paquete} ${p.servicio === "likes" ? "likes" : "seguidores"} en ${p.plataforma}`,
         text: texto,
       }),
     });

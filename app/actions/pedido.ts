@@ -26,6 +26,7 @@ export async function registrarPedido(fd: FormData): Promise<ResultadoPedido> {
     const paquete = Number(texto(fd, "paquete"));
     const precio = Number(texto(fd, "precio"));
     const metodo = texto(fd, "metodo") === "usdt" ? "usdt" : "nequi";
+    const servicio = texto(fd, "servicio") === "likes" ? "likes" : "seguidores";
     const correo = texto(fd, "correo");
     const comprobanteTexto = texto(fd, "comprobante_texto");
 
@@ -64,7 +65,7 @@ export async function registrarPedido(fd: FormData): Promise<ResultadoPedido> {
     const token = crearToken(id);
     if (token) (await cookies()).set(COOKIE, token, opcionesCookie());
 
-    await avisarPedido({ id, nombre, whatsapp, correo: correo || undefined, plataforma, usuario, paquete, precio, metodo });
+    await avisarPedido({ id, nombre, whatsapp, correo: correo || undefined, plataforma, usuario, paquete, precio, metodo, servicio });
 
     return { ok: true, id };
   } catch (error) {
