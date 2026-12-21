@@ -3,7 +3,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { PLAT, PAQUETES_LIKES, paquetesDe, USUARIO_RE, usuarioLimpio, type Plat, type Paquete, type Servicio } from "@/lib/plataformas";
 import { consultarPerfil } from "@/app/actions/perfil";
-import { registrarPedido } from "@/app/actions/pedido";
+import { registrarPedido, registrarPedidoCripto } from "@/app/actions/pedido";
 import { CFG } from "@/lib/config";
 import { Hero } from "./Hero";
 import { Header } from "./Header";
@@ -11,7 +11,7 @@ import { UserPreview } from "./UserPreview";
 import Footer from "./Footer";
 import { SeoContenido } from "./SeoContenido";
 
-type Metodo = "nequi" | "usdt";
+type Metodo = "nequi" | "usdt" | "nowpay";
 type Resp = Awaited<ReturnType<typeof consultarPerfil>>;
 const fmt = (n: number) => n.toLocaleString("es-CO");
 
@@ -245,6 +245,8 @@ export default function Home({ pagos = {} }: { pagos?: Record<string, string> })
     }
   }, [plat, servicio]);
 
+  const criptoActivo = pagos.cripto === "1";
+  const etiquetaMetodo = metodo === "nequi" ? "Nequi" : metodo === "nowpay" ? "Cripto automatico" : "USDT";
   const digits = tel.replace(/\D/g, "");
   const tasa = Number(pagos.tasa ?? CFG.trm) || CFG.trm;
   const usdt = sel ? (sel.p / tasa).toFixed(2) : "0.00";
@@ -300,10 +302,43 @@ export default function Home({ pagos = {} }: { pagos?: Record<string, string> })
   }
 
 
+  async function pagarCripto() {
+    if (!nombre.trim()) { setErrorPedido("Falta tu nombre."); return; }
+    if (correo.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo.trim())) { setErrorPedido("Revisa el correo o déjalo vacío."); return; }
+    if (digits.length < 8) { setTelErr(true); setErrorPedido("Falta tu WhatsApp."); return; }
+    setTelErr(false);
+    setErrorPedido("");
+    if (!sel) return;
+    setEnviando(true);
+    try {
+      const fd = new FormData();
+      fd.set("nombre", nombre.trim());
+      fd.set("whatsapp", digits);
+      fd.set("correo", correo.trim());
+      fd.set("plataforma", plat);
+      fd.set("usuario", usuario);
+      fd.set("seguidores", String(perfil?.seguidores ?? ""));
+      fd.set("paquete", String(sel.n));
+      fd.set("precio", String(sel.p));
+      fd.set("servicio", servicio);
+      fd.set("metodo", "nowpay");
+      const res = await registrarPedidoCripto(fd);
+      if (res.ok && res.invoice_url) {
+        window.location.href = res.invoice_url;
+        return;
+      }
+      setErrorPedido(res.error ?? "No se pudo abrir el pago con cripto.");
+    } catch {
+      setErrorPedido("No se pudo abrir el pago con cripto. Intenta otra vez.");
+    } finally {
+      setEnviando(false);
+    }
+  }
+
   const wa = (msg: string) =>
     `https://wa.me/${CFG.wa}?text=` +
     encodeURIComponent(
-      `Hola! Pedido ${orden}\n${resumen}\nTotal: $${fmt(sel?.p ?? 0)} ${CFG.moneda}\nMétodo: ${metodo === "nequi" ? "Nequi" : "USDT"}\n${msg}\nMi WhatsApp: ${digits}`
+      `Hola! Pedido ${orden}\n${resumen}\nTotal: $${fmt(sel?.p ?? 0)} ${CFG.moneda}\nMétodo: ${etiquetaMetodo}\n${msg}\nMi WhatsApp: ${digits}`
     );
 
   return (
@@ -504,7 +539,24 @@ export default function Home({ pagos = {} }: { pagos?: Record<string, string> })
                       <input type="radio" name="metodo" checked={metodo === "usdt"} onChange={() => setMetodo("usdt")} style={{ marginTop: 3 }} />
                       <span><b>USDT</b><br /><span className="sm">Cripto por {pagos.red || "BNB Smart Chain (BEP20)"}.</span></span>
                     </label>
+                    {criptoActivo && (
+                      <label style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: 12, borderRadius: 12, border: metodo === "nowpay" ? "2px solid var(--acc)" : "1px solid var(--bd)", marginBottom: 12, cursor: "pointer" }}>
+                        <input type="radio" name="metodo" checked={metodo === "nowpay"} onChange={() => { setMetodo("nowpay"); setErrorPedido(""); }} style={{ marginTop: 3 }} />
+                        <span><b>Cripto automático</b><br /><span className="sm">USDT, BTC, ETH y más. El pedido se activa solo cuando el pago se confirma.</span></span>
+                      </label>
+                    )}
 
+                    {metodo === "nowpay" ? (
+                      <div style={{ background: "rgba(0,0,0,.04)", borderRadius: 12, padding: 14, marginBottom: 12 }}>
+                        <b>Cripto automático</b><br />
+                        Monto: <b>US${usd}</b> <span className="sm">(≈ ${fmt(sel.p)} {CFG.moneda})</span>
+                        <p className="sm" style={{ margin: "10px 0 0" }}>
+                          Te llevamos a la pasarela segura de NOWPayments para pagar con la moneda que quieras.
+                          Cuando el pago se confirma en la red, el pedido queda activo solo: no hay que mandar comprobante.
+                        </p>
+                      </div>
+                    ) : (
+                      <>
                     <div style={{ background: "rgba(0,0,0,.04)", borderRadius: 12, padding: 14, marginBottom: 12 }}>
                       <b>{metodo === "nequi" ? "Nequi" : "USDT"}</b><br />
                       {metodo === "nequi"
@@ -530,10 +582,13 @@ export default function Home({ pagos = {} }: { pagos?: Record<string, string> })
                     <input id="cp" type="file" accept="image/*,application/pdf" onChange={(e) => setComprobante(e.target.files?.[0] ?? null)}
                       style={{ display: "block", width: "100%", fontSize: 14, marginBottom: 6 }} />
 
+                      </>
+                    )}
+
                     {errorPedido && <div className="msg warn">{errorPedido}</div>}
 
-                    <button className="btn-primary" onClick={confirmar} disabled={enviando} style={{ marginTop: 14 }}>
-                      {enviando ? "Enviando…" : "Ya pagué, enviar comprobante"}
+                    <button className="btn-primary" onClick={metodo === "nowpay" ? pagarCripto : confirmar} disabled={enviando} style={{ marginTop: 14 }}>
+                      {enviando ? "Abriendo el pago…" : metodo === "nowpay" ? `Pagar US$${usd} con cripto` : "Ya pagué, enviar comprobante"}
                     </button>
                   </div>
                 )}

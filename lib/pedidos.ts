@@ -173,3 +173,33 @@ export async function estadoPedido(id: string): Promise<{ estado: string } | nul
   const filas = (await r.json()) as { estado: string }[];
   return filas[0] ?? null;
 }
+
+/**
+ * Marca el pedido como pagado cuando la pasarela confirma el pago.
+ * Solo toca pedidos que siguen pendientes: si llega dos veces, la segunda no
+ * hace nada y nunca se reescribe un pedido ya aprobado o rechazado a mano.
+ */
+export async function marcarPagado(
+  id: string,
+  datos: { paymentId: string; estado: string; montoUsd: number; moneda: string; firma: boolean }
+): Promise<boolean> {
+  const notas = [
+    `NOWPayments: pago ${datos.paymentId}`,
+    `estado ${datos.estado}`,
+    `${datos.montoUsd} USD en ${datos.moneda || "cripto"}`,
+    datos.firma ? "firma verificada" : "verificado por API",
+  ].join(" · ");
+
+  const r = await pedir(`/rest/v1/pedidos?id=eq.${encodeURIComponent(id)}&estado=eq.pendiente`, {
+    method: "PATCH",
+    headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({
+      estado: "aprobado",
+      aprobado_por: "nowpayments",
+      aprobado_en: new Date().toISOString(),
+      notas,
+    }),
+  });
+  if (!r.ok) console.error("[pedidos] no se pudo marcar el pago:", r.status, (await r.text()).slice(0, 200));
+  return r.ok;
+}

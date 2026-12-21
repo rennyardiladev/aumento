@@ -20,11 +20,21 @@ export const metadata: Metadata = {
 
 const fmt = (n: number) => n.toLocaleString("es-CO");
 
+// Nombre del metodo de pago tal como lo ve el cliente.
+const METODO: Record<string, string> = {
+  nequi: "Nequi",
+  usdt: "USDT",
+  nowpay: "Cripto (automático)",
+};
+const metodoTexto = (m: string) => METODO[m] ?? m;
+
 function enlaceWhatsApp(p: Pedido): string {
   const codigo = codigoCorto(p.id);
   const texto =
     p.estado === "pendiente"
-      ? `Hola! Pedido ${codigo}: ya pagué ${fmt(p.precio_cop)} COP por ${p.metodo === "usdt" ? "USDT" : "Nequi"}. Quiero confirmar que les llegó el comprobante.`
+      ? p.metodo === "nowpay"
+        ? `Hola! Pedido ${codigo}: pagué ${fmt(p.precio_cop)} COP con cripto y quiero confirmar que el pago les llegó.`
+        : `Hola! Pedido ${codigo}: ya pagué ${fmt(p.precio_cop)} COP por ${metodoTexto(p.metodo)}. Quiero confirmar que les llegó el comprobante.`
       : `Hola! Quiero saber cómo va el pedido ${codigo} (${fmt(p.paquete)} ${p.plataforma} para @${p.usuario}).`;
   return `https://wa.me/${CFG.wa}?text=${encodeURIComponent(texto)}`;
 }
@@ -73,7 +83,9 @@ function Estado({ pedido }: { pedido: Pedido }) {
     <>
       <h1 className="panel-titulo">Estamos revisando tu pago</h1>
       <p className="panel-linea">
-        Revisamos tu comprobante y activamos el pedido el mismo día, normalmente en menos de dos horas.
+        {pedido.metodo === "nowpay"
+          ? "Estamos esperando que la red confirme el pago. En cuanto se confirma, el pedido se activa solo: recarga esta página en unos minutos."
+          : "Revisamos tu comprobante y activamos el pedido el mismo día, normalmente en menos de dos horas."}
       </p>
       <p className="panel-linea">
         {vencido ? (
@@ -133,7 +145,7 @@ function Panel({ pedido }: { pedido: Pedido }) {
           <span>Total</span>
           <span>${fmt(pedido.precio_cop)} COP</span>
           <span>Pagaste con</span>
-          <span>{pedido.metodo === "usdt" ? "USDT" : "Nequi"}</span>
+          <span>{metodoTexto(pedido.metodo)}</span>
           <span>Fecha del pedido</span>
           <span>{horaCO(pedido.creado_en)}</span>
         </div>

@@ -70,3 +70,19 @@ Cada pedido tiene su enlace privado: `/mi-pedido`. No hay contraseñas.
   (`NEXT_INC_CACHE_KV`) para regenerarse; sin el, se sirve la version del build.
 - Los pedidos, el panel y la verificacion usan Supabase y APIs externas: no
   cambia nada respecto a Vercel.
+
+## Cobro automatico con cripto (NOWPayments)
+
+La opcion "Cripto automatico" del checkout crea una factura por la API de
+NOWPayments, manda al cliente a la pasarela y recibe el aviso de pago en
+`/api/nowpayments/ipn`. Solo aparece si el Worker tiene `NOWPAYMENTS_API_KEY`.
+
+```bash
+printf '%s' "$CLAVE" | npx wrangler secret put NOWPAYMENTS_API_KEY -c wrangler.aumentodeseguidores.jsonc
+printf '%s' "$SECRETO" | npx wrangler secret put NOWPAYMENTS_IPN_SECRET -c wrangler.aumentodeseguidores.jsonc
+```
+
+- La billetera de salida se configura en el panel de NOWPayments (USDT por BEP20).
+- El IPN nunca aprueba un pedido solo con el aviso: siempre pregunta el estado
+  real del pago a la API de NOWPayments antes de marcarlo pagado.
+- Para probar sin dinero real se puede apuntar `NOWPAYMENTS_API_BASE` al sandbox.

@@ -26,7 +26,7 @@ export async function avisarPedido(p: ResumenPedido): Promise<void> {
     `Perfil: ${p.plataforma} @${p.usuario}`,
     `Paquete: ${p.paquete} ${p.servicio === "likes" ? "likes" : "seguidores"}`,
     `Monto: $${p.precio.toLocaleString("es-CO")} COP`,
-    `Método: ${p.metodo === "usdt" ? "USDT" : "Nequi"}`,
+    `Método: ${p.metodo === "usdt" ? "USDT" : p.metodo === "nowpay" ? "Cripto automático (NOWPayments)" : "Nequi"}`,
     "",
     "Revísalo en el panel: https://aumento-two.vercel.app/panel",
   ].join("\n");
