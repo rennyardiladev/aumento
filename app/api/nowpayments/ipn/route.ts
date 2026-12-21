@@ -9,7 +9,7 @@
 //  3. Solo se aprueban pedidos que siguen pendientes.
 
 import { marcarPagado, pedidoPorId } from "@/lib/pedidos";
-import { PAGADOS, estadoPago, firmaValida, ipnConSecreto } from "@/lib/nowpayments";
+import { estadoPago, firmaValida, ipnConSecreto, pagoSuficiente } from "@/lib/nowpayments";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -47,7 +47,7 @@ export async function POST(req: Request): Promise<Response> {
   if (!pago) return responder({ ok: false, error: "no se pudo verificar el pago" }, 502);
   if (pago.orderId !== orderId) return responder({ ok: false, error: "el pedido no coincide" }, 400);
 
-  if (!PAGADOS.has(pago.estado)) {
+  if (!pagoSuficiente(pago)) {
     return responder({ ok: true, estado: pago.estado, aplicado: false });
   }
 
@@ -59,6 +59,8 @@ export async function POST(req: Request): Promise<Response> {
     paymentId,
     estado: pago.estado,
     montoUsd: pago.montoUsd,
+    montoRecibido: pago.pagadoReal,
+    montoEsperado: pago.montoEsperado,
     moneda: pago.moneda,
     firma: porFirma,
   });

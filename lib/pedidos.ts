@@ -181,14 +181,23 @@ export async function estadoPedido(id: string): Promise<{ estado: string } | nul
  */
 export async function marcarPagado(
   id: string,
-  datos: { paymentId: string; estado: string; montoUsd: number; moneda: string; firma: boolean }
+  datos: {
+    paymentId: string;
+    estado: string;
+    montoUsd: number;
+    montoRecibido?: number;
+    montoEsperado?: number;
+    moneda: string;
+    firma: boolean;
+  }
 ): Promise<boolean> {
   const notas = [
     `NOWPayments: pago ${datos.paymentId}`,
     `estado ${datos.estado}`,
     `${datos.montoUsd} USD en ${datos.moneda || "cripto"}`,
+    datos.montoEsperado ? `recibido ${datos.montoRecibido ?? 0} de ${datos.montoEsperado}` : "",
     datos.firma ? "firma verificada" : "verificado por API",
-  ].join(" · ");
+  ].filter(Boolean).join(" · ");
 
   const r = await pedir(`/rest/v1/pedidos?id=eq.${encodeURIComponent(id)}&estado=eq.pendiente`, {
     method: "PATCH",

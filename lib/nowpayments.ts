@@ -15,6 +15,16 @@ const SECRETO_IPN = process.env.NOWPAYMENTS_IPN_SECRET || "";
 /** Estados en los que el dinero ya esta confirmado en la red. */
 export const PAGADOS = new Set(["confirmed", "finished"]);
 
+/**
+ * Cuanto se acepta de menos sin dejar el pedido colgado. Las casas de cambio
+ * (Binance y otras) cobran la comision de retiro del monto, asi que casi nunca
+ * llega el centavo exacto. Con 0.98 un pago corto de verdad sigue pendiente.
+ */
+export const TOLERANCIA = (() => {
+  const v = Number(process.env.NOWPAYMENTS_TOLERANCIA ?? 0.98);
+  return Number.isFinite(v) && v > 0 && v <= 1 ? v : 0.98;
+})();
+
 export function criptoListo(): boolean {
   return Boolean(LLAVE);
 }
@@ -104,8 +114,17 @@ export interface Pago {
   estado: string;
   orderId: string;
   montoUsd: number;
+  montoEsperado: number;
   moneda: string;
   pagadoReal: number;
+}
+
+/** Un pago vale si esta confirmado, o si llego al menos la tolerancia pedida. */
+export function pagoSuficiente(p: Pago): boolean {
+  if (PAGADOS.has(p.estado)) return true;
+  if (p.estado !== "partially_paid") return false;
+  if (!p.montoEsperado || p.montoEsperado <= 0) return false;
+  return p.pagadoReal / p.montoEsperado >= TOLERANCIA;
 }
 
 /**
@@ -129,6 +148,7 @@ export async function estadoPago(paymentId: string): Promise<Pago | null> {
     estado: String(d.payment_status ?? ""),
     orderId: String(d.order_id ?? ""),
     montoUsd: Number(d.price_amount ?? 0),
+    montoEsperado: Number(d.pay_amount ?? 0),
     moneda: String(d.pay_currency ?? ""),
     pagadoReal: Number(d.actually_paid ?? 0),
   };
