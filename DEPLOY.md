@@ -86,3 +86,34 @@ printf '%s' "$SECRETO" | npx wrangler secret put NOWPAYMENTS_IPN_SECRET -c wrang
 - El IPN nunca aprueba un pedido solo con el aviso: siempre pregunta el estado
   real del pago a la API de NOWPayments antes de marcarlo pagado.
 - Para probar sin dinero real se puede apuntar `NOWPAYMENTS_API_BASE` al sandbox.
+
+## Si un pago cae en Custody (retiro a mano)
+
+Mientras la cuenta de NOWPayments no este verificada, la pasarela deja la plata
+en el saldo de Custody en vez de mandarla sola a la billetera. No se pierde: se
+saca a mano en un minuto.
+
+1. Entrar a account.nowpayments.io y abrir **Custody** (barra izquierda).
+2. En la moneda que tenga saldo, boton **Withdraw**. El monto y la direccion ya
+   vienen puestos (0x822a...5061, USDT por BSC, en la lista blanca).
+3. Pulsar **Confirm**. Llega un codigo de 6 digitos al correo
+   rennyardiladev@gmail.com; se escribe en el campo de 2FA y se confirma.
+4. La transaccion sale en minutos. El hash se ve en **Custody > Transactions >
+   Crypto payouts**, o por API:
+   `GET https://api.nowpayments.io/v1/payout/<payout_id>` con la cabecera
+   `x-api-key`.
+
+La direccion de la billetera tiene que estar en **Whitelist > Whitelist
+addresses** y la IP desde la que se retira en **Whitelist > Whitelist IPs**; si
+no, el panel no deja crear el retiro.
+
+Cuando la cuenta quede verificada, el barrido se puede dejar automatico en
+**Settings > Payments > Payment details**:
+
+- **Custody: Disable custody** ("Receive payments effortlessly to your Payout
+  wallets").
+- **Default payment status: Finished**, para que un deposito que llega corto no
+  quede en Partially Paid.
+
+El pedido se aprueba o no por el IPN del Worker (tolerancia del 98%), no por el
+estado que le ponga la pasarela: el monto se revisa siempre.
