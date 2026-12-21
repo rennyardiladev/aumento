@@ -542,7 +542,7 @@ export default function Home({ pagos = {} }: { pagos?: Record<string, string> })
                     {criptoActivo && (
                       <label style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: 12, borderRadius: 12, border: metodo === "nowpay" ? "2px solid var(--acc)" : "1px solid var(--bd)", marginBottom: 12, cursor: "pointer" }}>
                         <input type="radio" name="metodo" checked={metodo === "nowpay"} onChange={() => { setMetodo("nowpay"); setErrorPedido(""); }} style={{ marginTop: 3 }} />
-                        <span><b>Cripto automático</b><br /><span className="sm">USDT, BTC, ETH y más. El pedido se activa solo cuando el pago se confirma.</span></span>
+                        <span><b>Cripto automático</b><br /><span className="sm">USDT por {pagos.red || "BNB Smart Chain (BEP20)"}. El pedido se activa solo cuando el pago se confirma.</span></span>
                       </label>
                     )}
 
@@ -551,7 +551,7 @@ export default function Home({ pagos = {} }: { pagos?: Record<string, string> })
                         <b>Cripto automático</b><br />
                         Monto: <b>US${usd}</b> <span className="sm">(≈ ${fmt(sel.p)} {CFG.moneda})</span>
                         <p className="sm" style={{ margin: "10px 0 0" }}>
-                          Te llevamos a la pasarela segura de NOWPayments para pagar con la moneda que quieras.
+                          Te llevamos a la pasarela segura de NOWPayments para pagar con USDT por {pagos.red || "BNB Smart Chain (BEP20)"}.
                           Cuando el pago se confirma en la red, el pedido queda activo solo: no hay que mandar comprobante.
                         </p>
                       </div>

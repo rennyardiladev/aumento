@@ -46,8 +46,9 @@ export async function crearFactura(datos: {
     is_fixed_rate: false,
     is_fee_paid_by_user: false,
   };
-  const moneda = process.env.NOWPAYMENTS_PAY_CURRENCY;
-  if (moneda) cuerpo.pay_currency = moneda;
+  // La factura se crea en USDT por BSC (BEP20): la misma red de la billetera de
+  // Renny y la de minimo mas bajo, asi ningun paquete queda por debajo.
+  cuerpo.pay_currency = process.env.NOWPAYMENTS_PAY_CURRENCY || "usdtbsc";
 
   const r = await fetch(`${API}/invoice`, {
     method: "POST",
